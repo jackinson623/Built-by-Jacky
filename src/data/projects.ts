@@ -63,8 +63,8 @@ export const PROJECTS: ProjectCaseStudy[] = [
     year: '2026',
     summary:
       'An adaptive calisthenics statics combo generator that learns what you can actually hold—combining a 6-step strength assessment, equipment filtering, and a live spin-wheel sequencer with difficulty recalibration.',
-    liveUrl: 'https://skill-chain.ai.studio',
-    liveLabel: 'Visit skill-chain.ai.studio',
+    liveUrl: 'https://skill-chain.pages.dev',
+    liveLabel: 'Visit skill-chain.pages.dev',
     role: 'Solo Creator · UX, Logic & Frontend',
     deliverables: ['6-Step Onboarding', 'Adaptive Wheel Logic', 'Dual Light/Dark UI', 'Combo Export'],
     featured: true,
@@ -91,7 +91,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
       },
     ],
     outcomeNote:
-      'Built and shipped end-to-end by Jacky Tan at skill-chain.ai.studio. Both screens above are real captures from the live app.',
+      'Built and shipped end-to-end by Jacky Tan at skill-chain.pages.dev. Both screens above are real captures from the live app.',
   },
   {
     id: 'iron-chalk',

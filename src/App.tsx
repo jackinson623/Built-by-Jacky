@@ -256,7 +256,7 @@ export default function App() {
                   className="relative overflow-hidden rounded-sm border border-[#D6D6D0] bg-[#161716]"
                 >
                   <div className="flex items-center justify-between border-b border-[#2A2D2A] bg-[#1B1D1B] px-4 py-2 text-[11px] font-mono-tabular text-[#A4A8A4]">
-                    <span>skill-chain.ai.studio</span>
+                    <span>skill-chain.pages.dev</span>
                     <button
                       type="button"
                       onClick={() => setHeroShotIdx(secondaryHeroShotIdx)}
@@ -319,7 +319,7 @@ export default function App() {
               <dt className="text-xs text-[#52524D]">Shipped Product</dt>
               <dd className="mt-1 font-display text-xl sm:text-2xl font-medium tracking-tight text-[#111110]">
                 <a
-                  href="https://skill-chain.ai.studio"
+                  href="https://skill-chain.pages.dev"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="link-underline"
@@ -494,7 +494,7 @@ export default function App() {
                         rel="noopener noreferrer"
                         className="link-underline text-xs font-medium text-[#111110] whitespace-nowrap shrink-0"
                       >
-                        skill-chain.ai.studio
+                        skill-chain.pages.dev
                         <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                       </a>
                     )}
@@ -644,12 +644,12 @@ export default function App() {
               <p className="mt-4 text-sm leading-relaxed text-[#52524D]">
                 My flagship shipped build is{' '}
                 <a
-                  href="https://skill-chain.ai.studio"
+                  href="https://skill-chain.pages.dev"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-medium text-[#111110] underline underline-offset-4 hover:text-[#C8321A] transition-colors"
                 >
-                  skill-chain.ai.studio
+                  skill-chain.pages.dev
                 </a>
                 —bringing the same clarity and systems thinking to independent businesses.
               </p>

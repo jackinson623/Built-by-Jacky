@@ -145,7 +145,7 @@ export function CaseStudyModal({
             <div className="mt-8">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <span className="font-mono-tabular text-xs text-[#52524D]">
-                  Live product captures · skill-chain.ai.studio
+                  Live product captures · skill-chain.pages.dev
                 </span>
                 <div
                   role="group"
