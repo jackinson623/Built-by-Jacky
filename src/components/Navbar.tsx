@@ -7,9 +7,7 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { id: 'showcase', label: 'Showcase' },
   { id: 'work', label: 'Work' },
-  { id: 'compare', label: 'Compare' },
   { id: 'process', label: 'Process' },
   { id: 'contact', label: 'Contact' },
 ];

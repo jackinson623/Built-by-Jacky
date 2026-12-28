@@ -6,21 +6,25 @@ import { KettlerShowcase } from './KettlerShowcase';
 
 interface CaseStudyModalProps {
   project: ProjectCaseStudy | null;
+  initialShotIndex?: number;
   onClose: () => void;
   onSelectProject: (direction: 'prev' | 'next') => void;
 }
 
 export function CaseStudyModal({
   project,
+  initialShotIndex = 0,
   onClose,
   onSelectProject,
 }: CaseStudyModalProps) {
   const closeBtnRef = useRef<HTMLButtonElement>(null);
-  const [activeShot, setActiveShot] = useState<'0' | '1' | 'both'>('0');
+  const [activeShot, setActiveShot] = useState<'0' | '1' | 'both'>(
+    initialShotIndex === 1 ? '1' : '0',
+  );
 
   useEffect(() => {
-    setActiveShot('0');
-  }, [project?.id]);
+    setActiveShot(initialShotIndex === 1 ? '1' : '0');
+  }, [project?.id, initialShotIndex]);
 
   useEffect(() => {
     if (!project) return;
@@ -132,7 +136,11 @@ export function CaseStudyModal({
 
           {/* Kettler Acoustics interactive 3-mode architectural dossier */}
           {project.id === 'kettler-acoustics' && project.screenshots && (
-            <KettlerShowcase screenshots={project.screenshots} variant="modal" />
+            <KettlerShowcase
+              screenshots={project.screenshots}
+              variant="modal"
+              initialSlide={(Math.min(2, Math.max(0, initialShotIndex)) as 0 | 1 | 2)}
+            />
           )}
 
           {/* Skill-Chain real captures */}

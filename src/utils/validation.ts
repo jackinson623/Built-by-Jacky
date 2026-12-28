@@ -28,7 +28,7 @@ export function validateInquiry(data: InquiryFormData): ValidationErrors {
   }
 
   if (!data.siteOrHandle.trim()) {
-    errors.siteOrHandle = 'Share your current website or Instagram handle.';
+    errors.siteOrHandle = 'Please enter your current website.';
   }
 
   if (!data.goal.trim() || data.goal.trim().length < 8) {
@@ -49,7 +49,7 @@ export function buildMailtoUrl(data: InquiryFormData, recipient = 'jackinson6435
     ``,
     `Name: ${data.name.trim()}`,
     `Email: ${data.email.trim()}`,
-    `Current site / IG: ${data.siteOrHandle.trim()}`,
+    `Current website: ${data.siteOrHandle.trim()}`,
     ``,
     `What I want to improve:`,
     data.goal.trim(),

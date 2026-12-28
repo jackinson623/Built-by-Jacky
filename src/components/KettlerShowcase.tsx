@@ -138,6 +138,7 @@ const KETTLER_SHEETS: SheetSpec[] = [
 interface KettlerShowcaseProps {
   screenshots: ProjectScreenshot[];
   variant: 'stage' | 'modal';
+  initialSlide?: 0 | 1 | 2;
   smootherReady?: boolean;
   onOpenStudy?: () => void;
   onScrollToY?: (y: number) => void;
@@ -146,6 +147,7 @@ interface KettlerShowcaseProps {
 export function KettlerShowcase({
   screenshots,
   variant,
+  initialSlide = 0,
   smootherReady = true,
   onOpenStudy,
   onScrollToY,
@@ -156,10 +158,17 @@ export function KettlerShowcase({
   const layerRefs = useRef<Array<HTMLDivElement | null>>([]);
   const progressBarRefs = useRef<Array<HTMLDivElement | null>>([]);
   const triggerRef = useRef<ScrollTrigger | null>(null);
-  const activeIdxRef = useRef<0 | 1 | 2>(0);
+  const activeIdxRef = useRef<0 | 1 | 2>(initialSlide);
 
-  const [activeIdx, setActiveIdx] = useState<0 | 1 | 2>(0);
+  const [activeIdx, setActiveIdx] = useState<0 | 1 | 2>(initialSlide);
   const [openHotspotId, setOpenHotspotId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!isModal) return;
+    activeIdxRef.current = initialSlide;
+    setActiveIdx(initialSlide);
+    setOpenHotspotId(null);
+  }, [isModal, initialSlide]);
 
   // Restore exact GSAP ScrollTrigger pin + scrub pacing (end: '+=340%', scrub: 0.7)
   // Zero zoom, zero pan — pure smooth opacity crossfade across scroll

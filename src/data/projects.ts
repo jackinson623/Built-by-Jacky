@@ -55,17 +55,17 @@ export const KETTLER_SCREENSHOTS: ProjectScreenshot[] = [
 export const SKILL_CHAIN_SCREENSHOTS: ProjectScreenshot[] = [
   {
     src: '/assets/aistudio/image_417242fb.png',
-    label: 'Adaptive Wheel (Dark)',
+    label: 'Adaptive Wheel',
     caption:
       '5-slot combo sequence builder paired with a weighted wheel separating skills from transitions, per-move Too easy / Too hard recalibration, Undo/Reset controls, and plain-text copy export.',
-    alt: 'Skill Chain dark mode web app showing a circular adaptive wheel for Parallettes and a 5-part calisthenics combo sequence from Planche to L-Sit.',
+    alt: 'Skill Chain web app showing a circular adaptive wheel for Parallettes and a 5-part calisthenics combo sequence from Planche to L-Sit.',
   },
   {
     src: '/assets/aistudio/image_5b446c9b.png',
-    label: 'Strength Onboarding (Light)',
+    label: 'Strength Onboarding',
     caption:
-      '6-step strength intake using clean geometric pose diagrams (Not yet through Full), a max-rep slider with quick presets, and instant light/dark theme toggle.',
-    alt: 'Skill Chain light mode onboarding screen asking for strongest clean Planche Pushup with six custom vector silhouette progression cards and a rep slider.',
+      '6-step strength intake using clean geometric pose diagrams (Not yet through Full) and a max-rep slider with quick presets.',
+    alt: 'Skill Chain onboarding screen asking for strongest clean Planche Pushup with six custom vector silhouette progression cards and a rep slider.',
   },
 ];
 
@@ -78,35 +78,31 @@ export const PROJECTS: ProjectCaseStudy[] = [
     discipline: 'Product Design & Engineering',
     year: '2026',
     summary:
-      'An adaptive calisthenics statics combo generator that learns what you can actually hold—combining a 6-step strength assessment, equipment filtering, and a live spin-wheel sequencer with difficulty recalibration.',
+      'Adaptive calisthenics combo generator with strength assessment, equipment filters, and live wheel recalibration.',
     liveUrl: 'https://skill-chain.pages.dev',
     liveLabel: 'Visit skill-chain.pages.dev',
     role: 'Solo Creator · UX, Logic & Frontend',
-    deliverables: ['6-Step Onboarding', 'Adaptive Wheel Logic', 'Dual Light/Dark UI', 'Combo Export'],
+    deliverables: ['6-Step Onboarding', 'Adaptive Wheel', 'Light/Dark UI', 'Combo Export'],
     screenshots: SKILL_CHAIN_SCREENSHOTS,
     challenge:
-      'Random workout generators pull moves from flat lists with no respect for apparatus, transitions, or athlete capacity. In calisthenics statics, linking a heavy straight-arm planche into a random hold ruins form and wastes sessions.',
+      'Generic generators pull random moves with no respect for apparatus, transitions, or athlete level.',
     approach:
-      'I designed a two-part system: a fast 6-step visual assessment that maps unlocked progressions across 64 skills and 15 transitions, followed by a dark-mode wheel sequencer where every spun move can be locked, reordered, swapped, or rated Too easy / Too hard.',
+      'Paired a 6-step visual assessment across 64 skills with a wheel sequencer that adapts when you rate moves too easy or hard.',
     decisions: [
       {
-        heading: 'Visual pose cards over text walls',
-        detail:
-          'During onboarding, athletes pick their cleanest shape from custom minimalist stick-figure silhouettes (Tuck, Adv. Tuck, Straddle, Half-Lay, Full) and dial in max clean reps with one slider.',
+        heading: 'Visual pose cards',
+        detail: 'Pick your cleanest progression from minimal silhouettes and one rep slider.',
       },
       {
-        heading: 'Adaptive rating feedback loop',
-        detail:
-          'Rating a move Too easy or Too hard immediately adjusts its tier shift and wheel priority—complete with instant Undo and Reset controls visible right below the sequence.',
+        heading: 'Adaptive feedback loop',
+        detail: 'Too easy / Too hard instantly shifts wheel priority with Undo and Reset.',
       },
       {
-        heading: 'Zero-friction session export',
-        detail:
-          'Each 5-slot chain compiles into a clean one-line plain-text preview with hold durations and transition pauses, ready to save or copy straight into training notes.',
+        heading: 'One-tap export',
+        detail: 'Each 5-move combo copies cleanly with hold times and pauses.',
       },
     ],
-    outcomeNote:
-      'Built and shipped end-to-end by Jacky Tan at skill-chain.pages.dev. Both screens above are real captures from the live app.',
+    outcomeNote: 'Live at skill-chain.pages.dev.',
   },
   {
     id: 'kettler-acoustics',
@@ -116,66 +112,62 @@ export const PROJECTS: ProjectCaseStudy[] = [
     discipline: 'Brand Web Design & Interactive Tooling',
     year: '2026',
     summary:
-      'An editorial storefront and interactive Sabine/Eyring room acoustics calculator for a Portland architectural wood-panel maker—turning dense acoustic engineering into a calm, buyable web experience.',
+      'Editorial storefront and live Sabine/Eyring room calculator for solid-wood acoustic panels.',
     liveUrl: 'https://kettler-acoustics.pages.dev',
     liveLabel: 'Visit kettler-acoustics.pages.dev',
-    role: 'Design, Copy Architecture & Frontend',
-    deliverables: ['Editorial Homepage', 'Product Catalog', 'Sabine/Eyring Tool', 'Spec Bag Flow'],
+    role: 'Design, Copy & Frontend',
+    deliverables: ['Editorial Home', 'Panel Catalog', 'Room Calculator', 'Spec Bag'],
     featured: true,
     screenshots: KETTLER_SCREENSHOTS,
     challenge:
-      'Acoustic treatment websites typically feel like dated industrial spec sheets—forcing homeowners, hi-fi listeners, and studio builders to email sales reps just to guess how many panels a room needs.',
+      'Acoustic sites read like dated spec sheets that force buyers to email for basic pricing.',
     approach:
-      'Paired calm Pacific Northwest editorial direction with a real interactive Room Decay Calculator. Visitors explore absorbers, QRD-7 oak diffusers, and bass traps with upfront pricing, then model their exact room dimensions before requesting finish samples.',
+      'Combined warm editorial design with a real Room Decay Calculator so buyers size and price panels themselves.',
     decisions: [
       {
-        heading: 'Utility directly inside the hero',
-        detail:
-          'Rather than hiding technical calculators deep in a support menu, the primary button sends visitors straight into the interactive room planning tool.',
+        heading: 'Tool inside the hero',
+        detail: 'Primary button opens the room calculator directly instead of hiding it.',
       },
       {
-        heading: 'Editorial restraint for technical goods',
-        detail:
-          'High-contrast serif display headings, warm neutral surfaces, and unhurried spacing make fiberglass cores and mineral wool feel like bespoke furniture.',
+        heading: 'Editorial restraint',
+        detail: 'Serif contrast and open spacing make wood panels feel like furniture.',
       },
       {
-        heading: 'Real math, calm visual payoff',
-        detail:
-          'Switching between Sabine/Eyring modes and Metric/Imperial units updates untreated vs. treated decay times across six octave bands in real time.',
+        heading: 'Live acoustic math',
+        detail: 'Metric/Imperial and Sabine/Eyring update six octave bands instantly.',
       },
     ],
-    outcomeNote:
-      'Built and deployed at kettler-acoustics.pages.dev. Fade through the showcase above or click any numbered pin to inspect the design decisions.',
+    outcomeNote: 'Live at kettler-acoustics.pages.dev.',
   },
 ];
 
 export const PROCESS_STEPS = [
   {
     number: '01',
-    title: 'Audit your current site',
+    title: 'Audit your site',
     duration: 'Day 1',
     description:
-      'I look at your site on both mobile and desktop to spot where people drop off—buried booking buttons, cluttered headers, or slow dated layouts.',
+      'I check mobile and desktop to spot where visitors drop off.',
   },
   {
     number: '02',
-    title: 'Build your free homepage mockup',
+    title: 'Free homepage mockup',
     duration: '48–72 hours',
     description:
-      'Before any pitch or deposit, I design a tailored homepage concept built around your real business, offer, and audience. You keep the idea either way.',
+      'A custom concept built around your real offer—yours to keep either way.',
   },
   {
     number: '03',
-    title: 'Refine the full scope',
+    title: 'Align on scope',
     duration: 'Week 1',
     description:
-      'If the direction fits, we align on inner pages, real photography or product captures, clear copy, and smooth subtle interactions.',
+      'We lock in inner pages, real imagery, and clear copy.',
   },
   {
     number: '04',
-    title: 'Ship clean production code',
+    title: 'Ship production code',
     duration: '1–2 weeks',
     description:
-      'You launch with a fast, responsive, accessible website built cleanly from scratch—ready to turn cold traffic and social links into real inquiries.',
+      'Fast, responsive, cleanly built site ready to convert.',
   },
 ];

@@ -68,7 +68,7 @@ export function ContactSection({ prefilledGoal = '' }: ContactSectionProps) {
     <section
       id="contact"
       aria-label="Contact and free mockup request"
-      className="scroll-mt-20 bg-[var(--surface-elevated)] text-[var(--ink)] border-t border-[var(--rule)]"
+      className="scroll-mt-20 bg-[var(--surface-elevated)] text-[var(--ink)]"
     >
       <div className="mx-auto max-w-[1320px] px-5 py-24 sm:px-8 lg:px-12 lg:py-32">
         <div className="grid grid-cols-1 gap-16 lg:grid-cols-12">
@@ -79,10 +79,10 @@ export function ContactSection({ prefilledGoal = '' }: ContactSectionProps) {
               <span className="font-editorial italic font-normal text-[var(--accent)]">
                 sharper
               </span>{' '}
-              first draft free.
+              draft free.
             </h2>
-            <p className="mt-5 max-w-[46ch] text-base leading-relaxed text-[var(--ink-muted)]">
-              No sales deck and no obligation. Share your website or Instagram handle and I&apos;ll send back a tailored homepage concept you can keep either way.
+            <p className="mt-4 max-w-[40ch] text-base leading-relaxed text-[var(--ink-muted)]">
+              Share your site. No pitch, no obligation.
             </p>
 
             <dl className="mt-10 divide-y divide-[var(--rule)] border-y border-[var(--rule)]">
@@ -173,7 +173,7 @@ export function ContactSection({ prefilledGoal = '' }: ContactSectionProps) {
                     <dd className="font-semibold text-[var(--ink)]">{submittedData.email}</dd>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <dt className="text-[var(--ink-muted)]">Site / handle</dt>
+                    <dt className="text-[var(--ink-muted)]">Website</dt>
                     <dd className="font-semibold text-[var(--ink)]">{submittedData.siteOrHandle}</dd>
                   </div>
                 </dl>
@@ -264,7 +264,7 @@ export function ContactSection({ prefilledGoal = '' }: ContactSectionProps) {
                     htmlFor="inquiry-site"
                     className="block text-xs font-semibold text-[var(--ink)]"
                   >
-                    Current website or Instagram handle
+                    Current website
                   </label>
                   <input
                     id="inquiry-site"
@@ -277,7 +277,7 @@ export function ContactSection({ prefilledGoal = '' }: ContactSectionProps) {
                         setErrors((prev) => ({ ...prev, siteOrHandle: undefined }));
                       }
                     }}
-                    placeholder="yourbusiness.com or @handle"
+                    placeholder="yourbusiness.com"
                     aria-invalid={Boolean(errors.siteOrHandle)}
                     aria-describedby={errors.siteOrHandle ? 'inquiry-site-error' : undefined}
                     className={`mt-2 w-full border-b bg-transparent py-3 text-base text-[var(--ink)] placeholder:text-[#7e827b] focus:border-[var(--obsidian)] focus:outline-none transition-colors ${
@@ -296,7 +296,7 @@ export function ContactSection({ prefilledGoal = '' }: ContactSectionProps) {
                     htmlFor="inquiry-goal"
                     className="block text-xs font-semibold text-[var(--ink)]"
                   >
-                    What should the new site do better?
+                    What should improve?
                   </label>
                   <textarea
                     id="inquiry-goal"
@@ -307,7 +307,7 @@ export function ContactSection({ prefilledGoal = '' }: ContactSectionProps) {
                       setForm((prev) => ({ ...prev, goal: e.target.value }));
                       if (errors.goal) setErrors((prev) => ({ ...prev, goal: undefined }));
                     }}
-                    placeholder="More mobile bookings, sharper look, clearer offer..."
+                    placeholder="Clearer offer, better mobile flow, sharper look..."
                     aria-invalid={Boolean(errors.goal)}
                     aria-describedby={errors.goal ? 'inquiry-goal-error' : undefined}
                     className={`mt-2 w-full resize-none border-b bg-transparent py-3 text-base text-[var(--ink)] placeholder:text-[#7e827b] focus:border-[var(--obsidian)] focus:outline-none transition-colors ${
@@ -329,7 +329,7 @@ export function ContactSection({ prefilledGoal = '' }: ContactSectionProps) {
                     Request free mockup
                   </button>
                   <span className="font-mono-spec text-xs text-[var(--ink-muted)]">
-                    Replies within 24 hours.
+                    Replies in 24h.
                   </span>
                 </div>
               </form>
