@@ -1,7 +1,3 @@
-import type { ConceptId } from '../components/ConceptArtboard';
-
-export type ProjectKind = 'shipped' | 'concept';
-
 export interface ProjectScreenshot {
   src: string;
   label: string;
@@ -13,13 +9,12 @@ export interface ProjectCaseStudy {
   id: string;
   index: string;
   title: string;
-  kind: ProjectKind;
   kindLabel: string;
   discipline: string;
   year: string;
   summary: string;
-  liveUrl?: string;
-  liveLabel?: string;
+  liveUrl: string;
+  liveLabel: string;
   role: string;
   deliverables: string[];
   featured?: boolean;
@@ -30,9 +25,7 @@ export interface ProjectCaseStudy {
     detail: string;
   }>;
   outcomeNote: string;
-  mockupFocus?: string;
-  screenshots?: ProjectScreenshot[];
-  conceptId?: ConceptId;
+  screenshots: ProjectScreenshot[];
 }
 
 export const KETTLER_SCREENSHOTS: ProjectScreenshot[] = [
@@ -78,50 +71,9 @@ export const SKILL_CHAIN_SCREENSHOTS: ProjectScreenshot[] = [
 
 export const PROJECTS: ProjectCaseStudy[] = [
   {
-    id: 'kettler-acoustics',
-    index: '01',
-    title: 'Kettler Acoustics',
-    kind: 'shipped',
-    kindLabel: 'Shipped Website',
-    discipline: 'Brand Web Design & Interactive Tooling',
-    year: '2026',
-    summary:
-      'An editorial storefront and interactive Sabine/Eyring room acoustics calculator for a Portland architectural wood-panel maker—turning dense acoustic engineering into a calm, buyable web experience.',
-    liveUrl: 'https://kettler-acoustics.pages.dev',
-    liveLabel: 'Visit kettler-acoustics.pages.dev',
-    role: 'Design, Copy Architecture & Frontend',
-    deliverables: ['Editorial Homepage', 'Product Catalog', 'Sabine/Eyring Tool', 'Spec Bag Flow'],
-    featured: true,
-    screenshots: KETTLER_SCREENSHOTS,
-    challenge:
-      'Acoustic treatment websites typically feel like dated industrial spec sheets—forcing homeowners, hi-fi listeners, and studio builders to email sales reps just to guess how many panels a room needs.',
-    approach:
-      'Paired calm Pacific Northwest editorial direction with a real interactive Room Decay Calculator. Visitors explore absorbers, QRD-7 oak diffusers, and bass traps with upfront pricing, then model their exact room dimensions before requesting finish samples.',
-    decisions: [
-      {
-        heading: 'Utility directly inside the hero',
-        detail:
-          'Rather than hiding technical calculators deep in a support menu, the primary button sends visitors straight into the interactive room planning tool.',
-      },
-      {
-        heading: 'Editorial restraint for technical goods',
-        detail:
-          'High-contrast serif display headings, warm neutral surfaces, and unhurried spacing make fiberglass cores and mineral wool feel like bespoke furniture.',
-      },
-      {
-        heading: 'Real math, calm visual payoff',
-        detail:
-          'Switching between Sabine/Eyring modes and Metric/Imperial units updates untreated vs. treated decay times across six octave bands in real time.',
-      },
-    ],
-    outcomeNote:
-      'Built and deployed at kettler-acoustics.pages.dev. Scroll through the showcase above or click any numbered pin to inspect the design decisions.',
-  },
-  {
     id: 'skill-chain',
-    index: '02',
+    index: '01',
     title: 'Skill-Chain',
-    kind: 'shipped',
     kindLabel: 'Shipped Product',
     discipline: 'Product Design & Engineering',
     year: '2026',
@@ -157,70 +109,43 @@ export const PROJECTS: ProjectCaseStudy[] = [
       'Built and shipped end-to-end by Jacky Tan at skill-chain.pages.dev. Both screens above are real captures from the live app.',
   },
   {
-    id: 'iron-chalk',
-    index: '03',
-    title: 'Iron & Chalk',
-    kind: 'concept',
-    kindLabel: 'Concept Layout',
-    discipline: 'Coaching Studio Homepage',
+    id: 'kettler-acoustics',
+    index: '02',
+    title: 'Kettler Acoustics',
+    kindLabel: 'Shipped Website',
+    discipline: 'Brand Web Design & Interactive Tooling',
     year: '2026',
     summary:
-      'A coded homepage layout concept for independent strength coaches and calisthenics programs—built around immediate authority, crisp track pricing, and a single application flow.',
-    role: 'Layout Prototype · Design & Code',
-    deliverables: ['Hero Hierarchy', 'Track Matrix', 'Responsive Preview'],
-    conceptId: 'iron-chalk',
+      'An editorial storefront and interactive Sabine/Eyring room acoustics calculator for a Portland architectural wood-panel maker—turning dense acoustic engineering into a calm, buyable web experience.',
+    liveUrl: 'https://kettler-acoustics.pages.dev',
+    liveLabel: 'Visit kettler-acoustics.pages.dev',
+    role: 'Design, Copy Architecture & Frontend',
+    deliverables: ['Editorial Homepage', 'Product Catalog', 'Sabine/Eyring Tool', 'Spec Bag Flow'],
+    featured: true,
+    screenshots: KETTLER_SCREENSHOTS,
     challenge:
-      'Independent coaches rely on Instagram bio links, yet most landing pages bury actual coaching tracks and monthly pricing beneath generic motivational copy.',
+      'Acoustic treatment websites typically feel like dated industrial spec sheets—forcing homeowners, hi-fi listeners, and studio builders to email sales reps just to guess how many panels a room needs.',
     approach:
-      'This coded layout uses dark editorial contrast, a focused outcome headline, and an interactive track matrix so prospects immediately compare cadence, focus, and price before applying.',
+      'Paired calm Pacific Northwest editorial direction with a real interactive Room Decay Calculator. Visitors explore absorbers, QRD-7 oak diffusers, and bass traps with upfront pricing, then model their exact room dimensions before requesting finish samples.',
     decisions: [
       {
-        heading: 'Typography carries the presence',
+        heading: 'Utility directly inside the hero',
         detail:
-          'Heavy display scale and sharp hairline dividers create visual weight without relying on cheesy dark-gym stock photography.',
+          'Rather than hiding technical calculators deep in a support menu, the primary button sends visitors straight into the interactive room planning tool.',
       },
       {
-        heading: 'Clear program comparison',
+        heading: 'Editorial restraint for technical goods',
         detail:
-          'Switching between Statics, Weighted Basics, and 1:1 Remote updates cadence, focus, and pricing inside one compact grid.',
+          'High-contrast serif display headings, warm neutral surfaces, and unhurried spacing make fiberglass cores and mineral wool feel like bespoke furniture.',
+      },
+      {
+        heading: 'Real math, calm visual payoff',
+        detail:
+          'Switching between Sabine/Eyring modes and Metric/Imperial units updates untreated vs. treated decay times across six octave bands in real time.',
       },
     ],
     outcomeNote:
-      'Honest coded concept layout built to show how Built by Jacky structures high-converting coaching sites—not a past client.',
-    mockupFocus: 'Coded live layout · Desktop & mobile',
-  },
-  {
-    id: 'solis-physio',
-    index: '04',
-    title: 'Solis Physio',
-    kind: 'concept',
-    kindLabel: 'Concept Layout',
-    discipline: 'Sports Clinic Homepage',
-    year: '2026',
-    summary:
-      'A calm clinical homepage layout for physiotherapy and rehab studios—pairing injury-area triage toggles with transparent session pricing and next-slot availability.',
-    role: 'Layout Prototype · IA & Code',
-    deliverables: ['Triage Flow', 'Pricing Clarity', 'Responsive Layout'],
-    conceptId: 'solis-physio',
-    challenge:
-      'Injured athletes rarely read dense medical essays on a phone. They want to know whether you treat their issue, what the first visit costs, and when they can come in.',
-    approach:
-      'Built a calm high-contrast layout centered around an interactive injury-area selector (Shoulder, Wrist, Lower Back, Knee) paired directly with session length, price, and earliest opening.',
-    decisions: [
-      {
-        heading: 'Upfront pricing builds trust',
-        detail:
-          'Removing "call for quote" friction makes booking effortless for first-time patients browsing late at night on mobile.',
-      },
-      {
-        heading: 'Restrained clinical palette',
-        detail:
-          'Deep forest green accents on cool crisp off-white convey calm professionalism without sterile hospital blue templates.',
-      },
-    ],
-    outcomeNote:
-      'Honest coded concept layout built to illustrate service-business UX—not a past client.',
-    mockupFocus: 'Coded live layout · Desktop & mobile',
+      'Built and deployed at kettler-acoustics.pages.dev. Fade through the showcase above or click any numbered pin to inspect the design decisions.',
   },
 ];
 

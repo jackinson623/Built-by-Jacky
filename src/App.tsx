@@ -4,7 +4,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowRight, ArrowUpRight, Moon, Sun } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CaseStudyModal } from './components/CaseStudyModal';
-import { ConceptArtboard } from './components/ConceptArtboard';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
 import { ImageWithFallback } from './components/ImageWithFallback';
@@ -18,7 +17,6 @@ import {
   PROJECTS,
   SKILL_CHAIN_SCREENSHOTS,
   type ProjectCaseStudy,
-  type ProjectKind,
 } from './data/projects';
 import {
   type SmoothScrollHandle,
@@ -28,22 +26,10 @@ import {
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 
-type FilterValue = 'all' | ProjectKind;
-
-const FILTER_OPTIONS: Array<{ value: FilterValue; label: string }> = [
-  { value: 'all', label: 'All' },
-  { value: 'shipped', label: 'Shipped' },
-  { value: 'concept', label: 'Concepts' },
-];
-
-// Order Selected Work so Skill-Chain leads immediately after the Kettler scroll stage
-const WORK_ORDER = ['skill-chain', 'iron-chalk', 'solis-physio', 'kettler-acoustics'];
-const ORDERED_PROJECTS = [...PROJECTS].sort(
-  (a, b) => WORK_ORDER.indexOf(a.id) - WORK_ORDER.indexOf(b.id),
-);
-
 const HERO_CLOUD_IMAGE = '/assets/aistudio/Silver_Linings_in_a_Stormy_Sky_09a3f9ef.png';
 const HEADER_HEIGHT = 76;
+const VEIL_IN_MS = 480;
+const VEIL_HOLD_MS = 90;
 
 export default function App() {
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -52,6 +38,7 @@ export default function App() {
   const smootherRef = useRef<ScrollSmoother | null>(null);
   const activeScrollRef = useRef<SmoothScrollHandle | null>(null);
   const navLockRef = useRef<string | null>(null);
+  const veilTimersRef = useRef<number[]>([]);
   const activeSectionRef = useRef<string>('showcase');
   const scrollMetricsRef = useRef<{
     scrollable: number;
@@ -59,25 +46,27 @@ export default function App() {
     positions: Array<{ id: string; top: number }>;
   }>({ scrollable: 1, contentHeight: 1, positions: [] });
 
-  const [filter, setFilter] = useState<FilterValue>('all');
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [skillTheme, setSkillTheme] = useState<'dark' | 'light'>('dark');
   const [activeSection, setActiveSection] = useState<string>('showcase');
   const [prefilledGoal, setPrefilledGoal] = useState('');
   const [smootherReady, setSmootherReady] = useState(false);
-
-  const filteredProjects = useMemo(() => {
-    if (filter === 'all') return ORDERED_PROJECTS;
-    return ORDERED_PROJECTS.filter((project) => project.kind === filter);
-  }, [filter]);
+  const [veilVisible, setVeilVisible] = useState(false);
 
   const selectedProject: ProjectCaseStudy | null = useMemo(
-    () => ORDERED_PROJECTS.find((p) => p.id === selectedProjectId) ?? null,
+    () => PROJECTS.find((p) => p.id === selectedProjectId) ?? null,
     [selectedProjectId],
   );
 
-  // Cache section positions & total scrollable height so scroll frames never trigger layout reflow
-  // Uses content-relative coordinates (transform-invariant under ScrollSmoother inertia)
+  const kettlerProject =
+    PROJECTS.find((p) => p.id === 'kettler-acoustics') ?? PROJECTS[0];
+
+  const clearVeilTimers = useCallback(() => {
+    veilTimersRef.current.forEach((id) => window.clearTimeout(id));
+    veilTimersRef.current = [];
+  }, []);
+
+  // Cache section positions & total scrollable height (transform-invariant under ScrollSmoother)
   const measureScrollLayout = useCallback(() => {
     const contentEl = contentRef.current;
     const contentHeight = contentEl?.scrollHeight ?? document.documentElement.scrollHeight;
@@ -93,7 +82,6 @@ export default function App() {
     scrollMetricsRef.current = { scrollable, contentHeight, positions };
   }, []);
 
-  // Zero-re-render scroll handler: updates progress bar via DOM ref & only calls setActiveSection on change
   const updateScrollUI = useCallback((forcedY?: number) => {
     const currentY =
       forcedY !== undefined
@@ -129,7 +117,7 @@ export default function App() {
     syncScrollRef.current = updateScrollUI;
   }, [updateScrollUI]);
 
-  // GSAP ScrollSmoother ("smooth like butter" scrolling from gsap.com/scroll/)
+  // Restore exact GSAP ScrollSmoother + slow cinematic scroll-linked section fades
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced || !wrapperRef.current || !contentRef.current) {
@@ -164,27 +152,45 @@ export default function App() {
       gsap.from('.hero-enter', {
         y: 20,
         opacity: 0,
-        duration: 0.8,
+        duration: 0.85,
         ease: 'power3.out',
         stagger: 0.08,
         force3D: true,
         clearProps: 'transform,opacity',
       });
 
-      // Animate Y motion only (never leave sections trapped at opacity: 0 on fast jumps)
-      gsap.utils.toArray<HTMLElement>('.reveal-scene').forEach((el) => {
-        gsap.from(el, {
-          y: 22,
-          duration: 0.68,
-          ease: 'power3.out',
-          force3D: true,
-          clearProps: 'transform',
-          scrollTrigger: {
-            trigger: el,
-            start: 'top 92%',
-            once: true,
+      // Slow cinematic exit dissolve on the Hero plane as you scroll toward Kettler
+      gsap.to('.hero-cinematic-exit', {
+        opacity: 0.06,
+        y: -36,
+        ease: 'none',
+        force3D: true,
+        scrollTrigger: {
+          trigger: '#hero-scene',
+          start: 'top top',
+          end: 'bottom 12%',
+          scrub: 0.9,
+        },
+      });
+
+      // Slow cinematic dissolve-in across every major section body (continuous scroll-linked fade)
+      gsap.utils.toArray<HTMLElement>('.cinematic-section').forEach((el) => {
+        gsap.fromTo(
+          el,
+          { opacity: 0.04, y: 40 },
+          {
+            opacity: 1,
+            y: 0,
+            ease: 'none',
+            force3D: true,
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 96%',
+              end: 'top 30%',
+              scrub: 1.0,
+            },
           },
-        });
+        );
       });
     }, wrapperRef);
 
@@ -194,7 +200,7 @@ export default function App() {
     };
     ScrollTrigger.addEventListener('refresh', onRefresh);
 
-    // Signal child pinned ScrollTriggers (KettlerShowcase) to attach AFTER ScrollSmoother owns the scroller
+    // Signal KettlerShowcase pinned ScrollTrigger to attach AFTER ScrollSmoother owns the scroller
     setSmootherReady(true);
 
     return () => {
@@ -205,7 +211,6 @@ export default function App() {
     };
   }, [measureScrollLayout, updateScrollUI]);
 
-  // Refresh ScrollTrigger measurements once smoother + pinned showcase mount and after filter updates
   useEffect(() => {
     if (!smootherReady) return;
     const rafId = window.requestAnimationFrame(() => {
@@ -217,18 +222,19 @@ export default function App() {
       ScrollTrigger.refresh();
       measureScrollLayout();
       syncScrollRef.current();
-    }, 220);
+    }, 240);
     return () => {
       window.cancelAnimationFrame(rafId);
       window.clearTimeout(timerId);
     };
-  }, [smootherReady, filter, measureScrollLayout]);
+  }, [smootherReady, measureScrollLayout]);
 
   useEffect(() => {
     return () => {
+      clearVeilTimers();
       activeScrollRef.current?.cancel();
     };
-  }, []);
+  }, [clearVeilTimers]);
 
   // Keep canonical, og:url, and social preview images accurate on any pages.dev or custom domain
   useEffect(() => {
@@ -259,6 +265,7 @@ export default function App() {
     setMeta('meta[name="twitter:image"]', 'name', 'twitter:image', absoluteImageUrl);
   }, []);
 
+  // Smooth inertial scroll strictly for in-showcase scrubber clicks (01 / 02 / 03)
   const scrollToY = useCallback((y: number) => {
     activeScrollRef.current?.cancel();
     const smoother = smootherRef.current;
@@ -280,69 +287,77 @@ export default function App() {
     });
   }, []);
 
-  const navigateTo = useCallback((id: string) => {
-    activeScrollRef.current?.cancel();
-    const smoother = smootherRef.current;
+  // Slow, cinematic curtain fade straight to any TOC / nav target (zero dizzying jump across sections)
+  const navigateTo = useCallback(
+    (id: string) => {
+      activeScrollRef.current?.cancel();
+      clearVeilTimers();
 
-    const getScrollY = () => (smoother ? smoother.scrollTop() : window.scrollY);
-    const getMaxY = () =>
-      Math.max(
-        0,
-        (contentRef.current?.scrollHeight ?? document.documentElement.scrollHeight) -
-          window.innerHeight,
-      );
-    const setScrollY = (nextY: number) => {
-      if (smoother) {
-        smoother.scrollTop(nextY);
-      } else {
-        window.scrollTo({ top: nextY, behavior: 'auto' });
+      const computeTargetY = () => {
+        if (id === 'top') return 0;
+        const target = document.getElementById(id);
+        if (!target) return null;
+        const contentTop = contentRef.current
+          ? contentRef.current.getBoundingClientRect().top
+          : -window.scrollY;
+        const rawOffset = target.getBoundingClientRect().top - contentTop;
+        const maxY = Math.max(
+          0,
+          (contentRef.current?.scrollHeight ?? document.documentElement.scrollHeight) -
+            window.innerHeight,
+        );
+        return Math.min(maxY, Math.max(0, rawOffset));
+      };
+
+      const targetY = computeTargetY();
+      if (targetY === null) return;
+
+      const lockSection = id === 'top' ? 'showcase' : id;
+      navLockRef.current = lockSection;
+      activeSectionRef.current = lockSection;
+      setActiveSection(lockSection);
+
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const applyJump = (y: number) => {
+        const smoother = smootherRef.current;
+        if (smoother) {
+          window.scrollTo({ top: y, behavior: 'auto' });
+          smoother.scrollTop(y);
+        } else {
+          window.scrollTo({ top: y, behavior: 'auto' });
+        }
+        syncScrollRef.current(y);
+      };
+
+      if (prefersReduced) {
+        applyJump(targetY);
+        navLockRef.current = null;
+        return;
       }
-    };
 
-    if (id === 'top') {
-      navLockRef.current = 'showcase';
-      activeSectionRef.current = 'showcase';
-      setActiveSection('showcase');
-      activeScrollRef.current = smoothScrollToY(0, {
-        getScrollY,
-        getMaxY,
-        setScrollY,
-        onDone: () => {
-          navLockRef.current = null;
-        },
-        onCancel: () => {
-          navLockRef.current = null;
-        },
-      });
-      return;
-    }
+      setVeilVisible(true);
 
-    const target = document.getElementById(id);
-    if (!target) return;
+      const t1 = window.setTimeout(() => {
+        const freshY = computeTargetY() ?? targetY;
+        applyJump(freshY);
+        ScrollTrigger.update();
 
-    // Transform-invariant coordinate inside #smooth-content (exact even while mid-scroll or pinned)
-    const contentTop = contentRef.current
-      ? contentRef.current.getBoundingClientRect().top
-      : -window.scrollY;
-    const rawOffset = target.getBoundingClientRect().top - contentTop;
-    const targetY = Math.max(0, rawOffset - (id === 'showcase' ? 0 : HEADER_HEIGHT));
+        const t2 = window.setTimeout(() => {
+          setVeilVisible(false);
+          const t3 = window.setTimeout(() => {
+            navLockRef.current = null;
+            syncScrollRef.current();
+          }, 840);
+          veilTimersRef.current.push(t3);
+        }, VEIL_HOLD_MS);
 
-    navLockRef.current = id;
-    activeSectionRef.current = id;
-    setActiveSection(id);
+        veilTimersRef.current.push(t2);
+      }, VEIL_IN_MS);
 
-    activeScrollRef.current = smoothScrollToY(targetY, {
-      getScrollY,
-      getMaxY,
-      setScrollY,
-      onDone: () => {
-        navLockRef.current = null;
-      },
-      onCancel: () => {
-        navLockRef.current = null;
-      },
-    });
-  }, []);
+      veilTimersRef.current.push(t1);
+    },
+    [clearVeilTimers],
+  );
 
   const scrollToContact = useCallback(
     (contextTitle?: string) => {
@@ -357,18 +372,16 @@ export default function App() {
   const handleSelectAdjacentProject = useCallback(
     (direction: 'prev' | 'next') => {
       if (!selectedProjectId) return;
-      const idx = ORDERED_PROJECTS.findIndex((p) => p.id === selectedProjectId);
+      const idx = PROJECTS.findIndex((p) => p.id === selectedProjectId);
       if (idx === -1) return;
       const nextIdx =
         direction === 'next'
-          ? (idx + 1) % ORDERED_PROJECTS.length
-          : (idx - 1 + ORDERED_PROJECTS.length) % ORDERED_PROJECTS.length;
-      setSelectedProjectId(ORDERED_PROJECTS[nextIdx].id);
+          ? (idx + 1) % PROJECTS.length
+          : (idx - 1 + PROJECTS.length) % PROJECTS.length;
+      setSelectedProjectId(PROJECTS[nextIdx].id);
     },
     [selectedProjectId],
   );
-
-  const kettlerProject = ORDERED_PROJECTS.find((p) => p.id === 'kettler-acoustics') ?? ORDERED_PROJECTS[0];
 
   return (
     <div id="top" className="min-h-screen bg-[var(--obsidian)] text-[var(--obsidian-ink)]">
@@ -378,6 +391,14 @@ export default function App() {
         progressBarRef={progressBarRef}
         onNavigate={navigateTo}
         onRequestMockup={() => scrollToContact()}
+      />
+
+      {/* Slow cinematic crossfade veil for direct TOC / nav jumps (sits beneath floating header) */}
+      <div
+        aria-hidden="true"
+        className={`cinematic-veil fixed inset-0 z-[38] ${
+          veilVisible ? 'cinematic-veil-in' : ''
+        }`}
       />
 
       <div ref={wrapperRef} id="smooth-wrapper">
@@ -401,7 +422,7 @@ export default function App() {
               {/* Subtle cobalt-obsidian editorial scrim melting smoothly into the page */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(7,13,22,0.34)_0%,rgba(7,13,22,0.12)_38%,rgba(9,15,24,0.72)_80%,rgba(11,16,22,0.95)_100%)]"
+                className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(7,13,22,0.34)_0%,rgba(7,13,22,0.12)_38%,rgba(9,15,24,0.72)_80%,rgba(11,16,22,0.96)_100%)]"
               />
 
               {/* Ownable coded Registration Motif intersecting the cloud plane */}
@@ -416,8 +437,8 @@ export default function App() {
                 />
               </div>
 
-              {/* Composed viewport-scale headline overlapping directly on the cloud plane */}
-              <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5 pt-32 pb-12 sm:px-8 sm:pb-16 lg:px-12 lg:pb-20">
+              {/* Composed viewport-scale headline that slowly dissolves out as you scroll down */}
+              <div className="hero-cinematic-exit relative z-10 mx-auto w-full max-w-[1440px] px-5 pt-32 pb-12 sm:px-8 sm:pb-16 lg:px-12 lg:pb-20 will-change-[opacity,transform]">
                 <h1 className="hero-enter font-display text-[clamp(3.3rem,10.8vw,9.4rem)] font-extrabold uppercase tracking-[-0.048em] leading-[0.88] text-[var(--obsidian-ink)]">
                   BUILT TO
                   <br />
@@ -453,10 +474,10 @@ export default function App() {
               </div>
             </section>
 
-            {/* SCENE 02 — GSAP ScrollTrigger Pinned Crossfade Kettler Showcase (NO zoom, NO Filmstrip/Loupe) */}
+            {/* SCENE 02 — Exact original GSAP ScrollTrigger Pinned Crossfade Kettler Showcase */}
             <section
               id="showcase"
-              className="bg-[var(--canvas)] text-[var(--ink)] border-b border-[var(--rule)]"
+              className="relative bg-[var(--canvas)] text-[var(--ink)] border-b border-[var(--rule)]"
             >
               <KettlerShowcase
                 screenshots={KETTLER_SCREENSHOTS}
@@ -467,54 +488,35 @@ export default function App() {
               />
             </section>
 
-            {/* SCENE 03 — Asymmetric Spatial Work Exhibition (Skill-Chain FIRST, zero back-to-back duplicate) */}
+            {/* SCENE 03 — Selected Work (Skill-Chain FIRST + Kettler Acoustics, NO made-up projects, NO filters) */}
             <section
               id="work"
               className="scroll-mt-20 bg-[var(--surface-elevated)] text-[var(--ink)] overflow-x-clip"
             >
-              <div className="mx-auto max-w-[1440px] px-5 py-24 sm:px-8 lg:px-12 lg:py-32">
-                <div className="reveal-scene flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between pb-14 border-b border-[var(--rule)]">
+              <div className="cinematic-section mx-auto max-w-[1440px] px-5 py-24 sm:px-8 lg:px-12 lg:py-32 will-change-[opacity,transform]">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between pb-14 border-b border-[var(--rule)]">
                   <h2 className="font-display text-4xl sm:text-6xl font-extrabold tracking-[-0.04em] leading-[0.96] text-[var(--ink)]">
                     Selected{' '}
                     <span className="font-editorial italic font-normal text-[var(--accent)]">
                       work
                     </span>
                   </h2>
-
-                  <div
-                    role="group"
-                    aria-label="Filter case studies"
-                    className="flex flex-wrap items-center gap-2 self-start sm:self-auto"
-                  >
-                    {FILTER_OPTIONS.map((option) => (
-                      <button
-                        key={option.value}
-                        type="button"
-                        onClick={() => setFilter(option.value)}
-                        className={`btn-jab px-4 py-2 text-xs ${
-                          filter === option.value
-                            ? 'btn-jab-dark'
-                            : 'btn-jab-outline-light'
-                        }`}
-                      >
-                        {option.label}
-                      </button>
-                    ))}
-                  </div>
+                  <p className="font-mono-spec text-xs sm:text-sm text-[var(--ink-muted)]">
+                    02 shipped builds
+                  </p>
                 </div>
 
                 <div className="mt-16 space-y-24 lg:space-y-32">
-                  {filteredProjects.map((project, idx) => {
+                  {PROJECTS.map((project, idx) => {
                     const isSkillChain = project.id === 'skill-chain';
                     const flip = idx % 2 === 1;
                     const activeSkillShot =
                       SKILL_CHAIN_SCREENSHOTS[skillTheme === 'dark' ? 0 : 1];
-                    const displayIdx = String(idx + 1).padStart(2, '0');
 
                     return (
                       <article
                         key={project.id}
-                        className="reveal-scene relative grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-0"
+                        className="relative grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-0"
                       >
                         <div
                           className={`relative lg:row-start-1 lg:col-span-9 ${
@@ -528,23 +530,12 @@ export default function App() {
                             className="group relative block w-full overflow-hidden rounded-[var(--radius-stage)] bg-[var(--obsidian)] text-left shadow-[0_28px_72px_-30px_rgba(14,16,14,0.38)] cursor-pointer"
                           >
                             <div className="aspect-[16/10] w-full overflow-hidden">
-                              {project.conceptId ? (
-                                <ConceptArtboard id={project.conceptId} mode="thumbnail" />
-                              ) : isSkillChain ? (
-                                <ImageWithFallback
-                                  src={activeSkillShot.src}
-                                  alt={activeSkillShot.alt}
-                                  fallbackTitle={project.title}
-                                  className="h-full w-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02]"
-                                />
-                              ) : project.screenshots?.[0] ? (
-                                <ImageWithFallback
-                                  src={project.screenshots[0].src}
-                                  alt={project.screenshots[0].alt}
-                                  fallbackTitle={project.title}
-                                  className="h-full w-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02]"
-                                />
-                              ) : null}
+                              <ImageWithFallback
+                                src={isSkillChain ? activeSkillShot.src : project.screenshots[0].src}
+                                alt={isSkillChain ? activeSkillShot.alt : project.screenshots[0].alt}
+                                fallbackTitle={project.title}
+                                className="h-full w-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02]"
+                              />
                             </div>
 
                             <RegistrationMotif
@@ -568,7 +559,7 @@ export default function App() {
                           <div className="rounded-[var(--radius-stage)] bg-[var(--surface-elevated)] lg:p-7 lg:shadow-[0_22px_50px_-24px_rgba(14,16,14,0.22)] lg:border lg:border-[var(--rule)]/70">
                             <div className="flex flex-wrap items-center justify-between gap-3">
                               <span className="font-mono-spec text-xs text-[var(--accent)]">
-                                {displayIdx} · {project.kindLabel}
+                                {project.index} · {project.kindLabel}
                               </span>
 
                               {isSkillChain && (
@@ -627,23 +618,21 @@ export default function App() {
                               <button
                                 type="button"
                                 onClick={() => setSelectedProjectId(project.id)}
-                                className="btn-jab btn-jab-dark px-5 py-2.5 text-xs"
+                                className="btn-jab btn-jab-accent px-5 py-2.5 text-xs sm:text-sm"
                               >
-                                {project.conceptId ? 'Inspect layout' : 'Open study'}
+                                Open study
                                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                               </button>
 
-                              {project.liveUrl && (
-                                <a
-                                  href={project.liveUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="studio-link text-xs font-semibold text-[var(--ink)] hover:text-[var(--accent)] transition-colors"
-                                >
-                                  {project.liveUrl.replace(/^https?:\/\//, '')}
-                                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                                </a>
-                              )}
+                              <a
+                                href={project.liveUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="studio-link text-xs sm:text-sm font-semibold text-[var(--ink)] hover:text-[var(--accent)] transition-colors"
+                              >
+                                {project.liveUrl.replace(/^https?:\/\//, '')}
+                                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                              </a>
                             </div>
                           </div>
                         </div>
@@ -659,8 +648,8 @@ export default function App() {
               id="compare"
               className="scroll-mt-20 bg-[var(--obsidian)] text-[var(--obsidian-ink)]"
             >
-              <div className="mx-auto max-w-[1440px] px-5 py-24 sm:px-8 lg:px-12 lg:py-32">
-                <div className="reveal-scene mb-12 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+              <div className="cinematic-section mx-auto max-w-[1440px] px-5 py-24 sm:px-8 lg:px-12 lg:py-32 will-change-[opacity,transform]">
+                <div className="mb-12 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                   <h2 className="font-display text-4xl sm:text-6xl font-bold tracking-[-0.04em] leading-[0.98] text-[var(--obsidian-ink)]">
                     See the{' '}
                     <span className="font-editorial italic font-normal text-[var(--signal)]">
@@ -673,19 +662,17 @@ export default function App() {
                   </p>
                 </div>
 
-                <div className="reveal-scene">
-                  <MockupComparator onRequestMockup={(ind) => scrollToContact(ind)} />
-                </div>
+                <MockupComparator onRequestMockup={(ind) => scrollToContact(ind)} />
               </div>
             </section>
 
-            {/* SCENE 05 — Horizontal Stepped Process Timeline */}
+            {/* SCENE 05 — Stepped Process Timeline */}
             <section
               id="process"
               className="scroll-mt-20 bg-[var(--canvas)] text-[var(--ink)]"
             >
-              <div className="mx-auto max-w-[1440px] px-5 py-24 sm:px-8 lg:px-12 lg:py-32">
-                <div className="reveal-scene flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+              <div className="cinematic-section mx-auto max-w-[1440px] px-5 py-24 sm:px-8 lg:px-12 lg:py-32 will-change-[opacity,transform]">
+                <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
                   <h2 className="font-display text-4xl sm:text-5xl font-bold tracking-[-0.035em] leading-[1.02] text-[var(--ink)]">
                     From link to{' '}
                     <span className="font-editorial italic font-normal text-[var(--accent)]">
@@ -700,7 +687,7 @@ export default function App() {
 
                 <div className="mt-16 grid grid-cols-1 gap-10 border-t border-[var(--rule)] pt-10 md:grid-cols-2 lg:grid-cols-4">
                   {PROCESS_STEPS.map((step) => (
-                    <div key={step.number} className="reveal-scene flex flex-col">
+                    <div key={step.number} className="flex flex-col">
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-display text-5xl sm:text-6xl font-extrabold tracking-[-0.04em] text-[var(--ink)] tabular-nums">
                           {step.number}
@@ -727,7 +714,9 @@ export default function App() {
             </section>
 
             {/* SCENE 06 — Closing Direct Contact Stage */}
-            <ContactSection prefilledGoal={prefilledGoal} />
+            <div className="cinematic-section will-change-[opacity,transform]">
+              <ContactSection prefilledGoal={prefilledGoal} />
+            </div>
           </main>
 
           <Footer onNavigate={navigateTo} />
@@ -738,7 +727,6 @@ export default function App() {
         project={selectedProject}
         onClose={() => setSelectedProjectId(null)}
         onSelectProject={handleSelectAdjacentProject}
-        onRequestMockup={(contextTitle) => scrollToContact(contextTitle)}
       />
     </div>
   );

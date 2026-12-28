@@ -1,7 +1,6 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight, Monitor, Smartphone, X } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUpRight, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { ProjectCaseStudy } from '../data/projects';
-import { ConceptArtboard } from './ConceptArtboard';
 import { ImageWithFallback } from './ImageWithFallback';
 import { KettlerShowcase } from './KettlerShowcase';
 
@@ -9,22 +8,18 @@ interface CaseStudyModalProps {
   project: ProjectCaseStudy | null;
   onClose: () => void;
   onSelectProject: (direction: 'prev' | 'next') => void;
-  onRequestMockup: (contextTitle: string) => void;
 }
 
 export function CaseStudyModal({
   project,
   onClose,
   onSelectProject,
-  onRequestMockup,
 }: CaseStudyModalProps) {
   const closeBtnRef = useRef<HTMLButtonElement>(null);
   const [activeShot, setActiveShot] = useState<'0' | '1' | 'both'>('0');
-  const [conceptViewport, setConceptViewport] = useState<'desktop' | 'mobile'>('desktop');
 
   useEffect(() => {
     setActiveShot('0');
-    setConceptViewport('desktop');
   }, [project?.id]);
 
   useEffect(() => {
@@ -98,29 +93,15 @@ export function CaseStudyModal({
               </p>
             </div>
 
-            {project.liveUrl ? (
-              <a
-                href={project.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-jab btn-jab-dark px-6 py-3 text-sm"
-              >
-                {project.liveLabel}
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-              </a>
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onRequestMockup(project.title);
-                }}
-                className="btn-jab btn-jab-dark px-6 py-3 text-sm"
-              >
-                Request similar mockup
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </button>
-            )}
+            <a
+              href={project.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-jab btn-jab-accent px-6 py-3 text-sm"
+            >
+              {project.liveLabel}
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+            </a>
           </div>
 
           {/* Metadata row */}
@@ -230,63 +211,6 @@ export function CaseStudyModal({
                   </figcaption>
                 </figure>
               )}
-            </div>
-          )}
-
-          {/* Coded concept layout preview */}
-          {project.conceptId && (
-            <div className="mt-8">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <span className="font-mono-spec text-xs text-[var(--ink-muted)]">
-                  Interactive coded layout · test controls directly
-                </span>
-                <div
-                  role="group"
-                  aria-label="Preview viewport size"
-                  className="flex items-center gap-2"
-                >
-                  <button
-                    type="button"
-                    onClick={() => setConceptViewport('desktop')}
-                    className={`btn-jab px-4 py-1.5 text-xs ${
-                      conceptViewport === 'desktop'
-                        ? 'btn-jab-dark'
-                        : 'btn-jab-outline-light'
-                    }`}
-                  >
-                    <Monitor className="h-3.5 w-3.5" aria-hidden="true" />
-                    Desktop
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setConceptViewport('mobile')}
-                    className={`btn-jab px-4 py-1.5 text-xs ${
-                      conceptViewport === 'mobile'
-                        ? 'btn-jab-dark'
-                        : 'btn-jab-outline-light'
-                    }`}
-                  >
-                    <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
-                    Mobile
-                  </button>
-                </div>
-              </div>
-
-              <div className="flex justify-center rounded-[var(--radius-stage)] border border-[var(--rule)] bg-[var(--surface)] p-4 sm:p-6">
-                <div
-                  className={`overflow-hidden rounded-[var(--radius-stage)] transition-all duration-300 ${
-                    conceptViewport === 'mobile'
-                      ? 'w-full max-w-[360px] min-h-[420px]'
-                      : 'w-full min-h-[420px]'
-                  }`}
-                >
-                  <ConceptArtboard
-                    id={project.conceptId}
-                    mode="interactive"
-                    viewport={conceptViewport}
-                  />
-                </div>
-              </div>
             </div>
           )}
 

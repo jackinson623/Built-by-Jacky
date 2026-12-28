@@ -67,6 +67,7 @@ export function ContactSection({ prefilledGoal = '' }: ContactSectionProps) {
   return (
     <section
       id="contact"
+      aria-label="Contact and free mockup request"
       className="scroll-mt-20 bg-[var(--surface-elevated)] text-[var(--ink)] border-t border-[var(--rule)]"
     >
       <div className="mx-auto max-w-[1320px] px-5 py-24 sm:px-8 lg:px-12 lg:py-32">

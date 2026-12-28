@@ -152,6 +152,7 @@ export function KettlerShowcase({
 }: KettlerShowcaseProps) {
   const isModal = variant === 'modal';
   const pinSectionRef = useRef<HTMLDivElement>(null);
+  const innerFadeRef = useRef<HTMLDivElement>(null);
   const layerRefs = useRef<Array<HTMLDivElement | null>>([]);
   const progressBarRefs = useRef<Array<HTMLDivElement | null>>([]);
   const triggerRef = useRef<ScrollTrigger | null>(null);
@@ -160,7 +161,8 @@ export function KettlerShowcase({
   const [activeIdx, setActiveIdx] = useState<0 | 1 | 2>(0);
   const [openHotspotId, setOpenHotspotId] = useState<string | null>(null);
 
-  // GSAP ScrollTrigger pin + scrub for silky 60fps pure crossfades (zero zoom/pan)
+  // Restore exact GSAP ScrollTrigger pin + scrub pacing (end: '+=340%', scrub: 0.7)
+  // Zero zoom, zero pan — pure smooth opacity crossfade across scroll
   useEffect(() => {
     if (isModal || !smootherReady) return;
 
@@ -177,7 +179,7 @@ export function KettlerShowcase({
           node.style.opacity = String(state.opacities[idx]);
         });
 
-        // Update hairline progress bars smoothly
+        // Update 4px progress bars smoothly with scroll progress
         progressBarRefs.current.forEach((bar, idx) => {
           if (!bar) return;
           const fill =
@@ -189,7 +191,7 @@ export function KettlerShowcase({
           bar.style.transform = `scaleX(${fill})`;
         });
 
-        // Only mutate pointerEvents & React state when crossing a chapter threshold
+        // Only mutate pointerEvents & React state when crossing a slide threshold
         if (state.activeIndex !== activeIdxRef.current) {
           activeIdxRef.current = state.activeIndex;
           layerRefs.current.forEach((node, idx) => {
@@ -200,6 +202,26 @@ export function KettlerShowcase({
           setOpenHotspotId(null);
         }
       };
+
+      // Slow cinematic arrival fade on inner content (separate from pin wrapper)
+      if (innerFadeRef.current) {
+        gsap.fromTo(
+          innerFadeRef.current,
+          { opacity: 0.08, y: 34 },
+          {
+            opacity: 1,
+            y: 0,
+            ease: 'none',
+            force3D: true,
+            scrollTrigger: {
+              trigger: pinSectionRef.current,
+              start: 'top 96%',
+              end: 'top 14%',
+              scrub: 0.9,
+            },
+          },
+        );
+      }
 
       const trigger = ScrollTrigger.create({
         trigger: pinSectionRef.current,
@@ -262,7 +284,7 @@ export function KettlerShowcase({
   const stageVisual = (
     <div
       className={`relative mx-auto w-full overflow-hidden rounded-[var(--radius-stage)] bg-[#141614] select-none aspect-[16/10] shadow-[0_28px_80px_-28px_rgba(14,16,14,0.42)] ${
-        isModal ? '' : 'max-w-[min(100%,calc((100svh-240px)*1.6))]'
+        isModal ? '' : 'max-w-[min(100%,calc((100svh-285px)*1.6))]'
       }`}
     >
       {screenshots.map((shot, idx) => {
@@ -422,14 +444,14 @@ export function KettlerShowcase({
   if (isModal) {
     return (
       <div className="mt-8 space-y-5">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           {KETTLER_SHEETS.map((item, idx) => (
             <button
               key={item.index}
               type="button"
               onClick={() => jumpToAct(idx as 0 | 1 | 2)}
-              className={`btn-jab px-4 py-1.5 text-xs ${
-                idx === activeIdx ? 'btn-jab-dark' : 'btn-jab-outline-light'
+              className={`btn-jab px-5 py-2 text-xs sm:text-sm ${
+                idx === activeIdx ? 'btn-jab-accent' : 'btn-jab-outline-accent'
               }`}
             >
               {item.shortLabel}
@@ -448,52 +470,55 @@ export function KettlerShowcase({
   return (
     <div
       ref={pinSectionRef}
-      className="flex min-h-[100svh] w-full flex-col justify-center pt-20 pb-6 bg-[var(--canvas)]"
+      className="flex min-h-[100svh] w-full flex-col justify-center pt-20 pb-8 bg-[var(--canvas)]"
     >
-      <div className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10">
-        {/* Calm editorial heading row above the dominant crossfade stage */}
-        <div className="mx-auto mb-3.5 flex w-full max-w-[min(100%,calc((100svh-240px)*1.6))] flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div
+        ref={innerFadeRef}
+        className="mx-auto w-full max-w-[1200px] px-5 sm:px-8 lg:px-10 will-change-[opacity,transform]"
+      >
+        {/* Editorial heading row with enlarged blue-themed action pills */}
+        <div className="mx-auto mb-5 flex w-full max-w-[min(100%,calc((100svh-285px)*1.6))] flex-col gap-3.5 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 className="font-display text-2xl sm:text-[32px] lg:text-[36px] font-bold tracking-[-0.035em] leading-[1.02] text-[var(--ink)]">
+            <h2 className="font-display text-2xl sm:text-[34px] lg:text-[38px] font-bold tracking-[-0.035em] leading-[1.02] text-[var(--ink)]">
               Kettler Acoustics{' '}
               <span className="font-editorial italic font-normal text-[var(--accent)]">
                 {sheet.shortLabel}
               </span>
             </h2>
-            <p className="mt-1 max-w-[56ch] text-xs sm:text-sm text-[var(--ink-muted)]">
+            <p className="mt-1.5 max-w-[56ch] text-xs sm:text-sm text-[var(--ink-muted)]">
               {sheet.summary}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto shrink-0">
             {onOpenStudy && (
               <button
                 type="button"
                 onClick={onOpenStudy}
-                className="btn-jab btn-jab-dark px-4 py-2 text-xs"
+                className="btn-jab btn-jab-accent px-6 py-3 text-sm"
               >
                 Full dossier
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
               </button>
             )}
             <a
               href="https://kettler-acoustics.pages.dev"
               target="_blank"
               rel="noopener noreferrer"
-              className="btn-jab btn-jab-outline-light px-4 py-2 text-xs"
+              className="btn-jab btn-jab-outline-accent px-6 py-3 text-sm"
             >
               Visit live
-              <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </a>
           </div>
         </div>
 
-        {/* Dominant unframed stage — pure crossfade across scroll */}
+        {/* Dominant unframed stage — pure crossfade at exact original scroll pacing */}
         {stageVisual}
         {mobilePinCard}
 
-        {/* Minimal interactive hairline scrubber */}
-        <div className="mx-auto mt-3.5 grid w-full max-w-[min(100%,calc((100svh-240px)*1.6))] grid-cols-3 gap-4">
+        {/* Enlarged interactive scrubber (retaining original ink/muted/rule palette) */}
+        <div className="mx-auto mt-5 grid w-full max-w-[min(100%,calc((100svh-285px)*1.6))] grid-cols-3 gap-4 sm:gap-5">
           {KETTLER_SHEETS.map((item, idx) => {
             const isAct = idx === activeIdx;
             return (
@@ -501,19 +526,20 @@ export function KettlerShowcase({
                 key={item.index}
                 type="button"
                 onClick={() => jumpToAct(idx as 0 | 1 | 2)}
-                className="group flex flex-col gap-1.5 text-left cursor-pointer"
+                aria-current={isAct ? 'step' : undefined}
+                className="group flex flex-col gap-2.5 py-1 text-left cursor-pointer"
               >
-                <div className="h-[2px] w-full overflow-hidden bg-[var(--rule)]">
+                <div className="h-[4px] w-full overflow-hidden rounded-full bg-[var(--rule)]">
                   <div
                     ref={(el) => {
                       progressBarRefs.current[idx] = el;
                     }}
-                    className="h-full origin-left bg-[var(--ink)]"
+                    className="h-full origin-left rounded-full bg-[var(--ink)]"
                     style={{ transform: `scaleX(${idx === 0 ? 1 : 0})` }}
                   />
                 </div>
                 <span
-                  className={`text-xs transition-colors truncate ${
+                  className={`text-[12.5px] sm:text-[15px] leading-snug transition-colors ${
                     isAct
                       ? 'font-semibold text-[var(--ink)]'
                       : 'text-[var(--ink-muted)] group-hover:text-[var(--ink)]'
