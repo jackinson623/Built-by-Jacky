@@ -35,6 +35,30 @@ export interface ProjectCaseStudy {
   conceptId?: ConceptId;
 }
 
+export const KETTLER_SCREENSHOTS: ProjectScreenshot[] = [
+  {
+    src: '/assets/aistudio/image_903f6c11.png',
+    label: 'Editorial Hero',
+    caption:
+      'Architectural photography, italic serif contrast ("Quiet rooms, built in solid wood"), and a direct call to action into the room decay calculator.',
+    alt: 'Kettler Acoustics homepage showing an atmospheric timber studio room, headline Quiet rooms built in solid wood, Open Room Tool button, and dark quick-link footer strip.',
+  },
+  {
+    src: '/assets/aistudio/image_159de523.png',
+    label: 'Core Panel Lineup',
+    caption:
+      'Structured product grid featuring NRC ratings, category filter tabs, and transparent prices for absorbers, oak diffusers, and corner traps.',
+    alt: 'Kettler Acoustics core lineup page displaying Broadband Wall Absorber, QRD-7 Solid Oak Diffuser, and Chamfered Corner Trap with pricing and category filters.',
+  },
+  {
+    src: '/assets/aistudio/image_7629be60.png',
+    label: 'Room Decay Calculator',
+    caption:
+      'Interactive Sabine/Eyring planning tool modeling room dimensions across six octave bands—showing untreated decay (0.81s) drop to treated target (0.39s).',
+    alt: 'Kettler Acoustics interactive Room Decay Calculator with room presets, Metric/Imperial and Sabine/Eyring toggles, geometry sliders, and live octave-band reverberation graph.',
+  },
+];
+
 export const SKILL_CHAIN_SCREENSHOTS: ProjectScreenshot[] = [
   {
     src: '/assets/aistudio/image_417242fb.png',
@@ -54,8 +78,48 @@ export const SKILL_CHAIN_SCREENSHOTS: ProjectScreenshot[] = [
 
 export const PROJECTS: ProjectCaseStudy[] = [
   {
-    id: 'skill-chain',
+    id: 'kettler-acoustics',
     index: '01',
+    title: 'Kettler Acoustics',
+    kind: 'shipped',
+    kindLabel: 'Shipped Website',
+    discipline: 'Brand Web Design & Interactive Tooling',
+    year: '2026',
+    summary:
+      'An editorial storefront and interactive Sabine/Eyring room acoustics calculator for a Portland architectural wood-panel maker—turning dense acoustic engineering into a calm, buyable web experience.',
+    liveUrl: 'https://kettler-acoustics.pages.dev',
+    liveLabel: 'Visit kettler-acoustics.pages.dev',
+    role: 'Design, Copy Architecture & Frontend',
+    deliverables: ['Editorial Homepage', 'Product Catalog', 'Sabine/Eyring Tool', 'Spec Bag Flow'],
+    featured: true,
+    screenshots: KETTLER_SCREENSHOTS,
+    challenge:
+      'Acoustic treatment websites typically feel like dated industrial spec sheets—forcing homeowners, hi-fi listeners, and studio builders to email sales reps just to guess how many panels a room needs.',
+    approach:
+      'Paired calm Pacific Northwest editorial direction with a real interactive Room Decay Calculator. Visitors explore absorbers, QRD-7 oak diffusers, and bass traps with upfront pricing, then model their exact room dimensions before requesting finish samples.',
+    decisions: [
+      {
+        heading: 'Utility directly inside the hero',
+        detail:
+          'Rather than hiding technical calculators deep in a support menu, the primary button sends visitors straight into the interactive room planning tool.',
+      },
+      {
+        heading: 'Editorial restraint for technical goods',
+        detail:
+          'High-contrast serif display headings, warm neutral surfaces, and unhurried spacing make fiberglass cores and mineral wool feel like bespoke furniture.',
+      },
+      {
+        heading: 'Real math, calm visual payoff',
+        detail:
+          'Switching between Sabine/Eyring modes and Metric/Imperial units updates untreated vs. treated decay times across six octave bands in real time.',
+      },
+    ],
+    outcomeNote:
+      'Built and deployed at kettler-acoustics.pages.dev. Switch between Anatomy, Filmstrip, and 2× Loupe above to inspect all three real captures in detail.',
+  },
+  {
+    id: 'skill-chain',
+    index: '02',
     title: 'Skill-Chain',
     kind: 'shipped',
     kindLabel: 'Shipped Product',
@@ -67,7 +131,6 @@ export const PROJECTS: ProjectCaseStudy[] = [
     liveLabel: 'Visit skill-chain.pages.dev',
     role: 'Solo Creator · UX, Logic & Frontend',
     deliverables: ['6-Step Onboarding', 'Adaptive Wheel Logic', 'Dual Light/Dark UI', 'Combo Export'],
-    featured: true,
     screenshots: SKILL_CHAIN_SCREENSHOTS,
     challenge:
       'Random workout generators pull moves from flat lists with no respect for apparatus, transitions, or athlete capacity. In calisthenics statics, linking a heavy straight-arm planche into a random hold ruins form and wastes sessions.',
@@ -95,7 +158,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
   },
   {
     id: 'iron-chalk',
-    index: '02',
+    index: '03',
     title: 'Iron & Chalk',
     kind: 'concept',
     kindLabel: 'Concept Layout',
@@ -124,39 +187,6 @@ export const PROJECTS: ProjectCaseStudy[] = [
     ],
     outcomeNote:
       'Honest coded concept layout built to show how Built by Jacky structures high-converting coaching sites—not a past client.',
-    mockupFocus: 'Coded live layout · Desktop & mobile',
-  },
-  {
-    id: 'kuroda-coffee',
-    index: '03',
-    title: 'Kuroda Roasters',
-    kind: 'concept',
-    kindLabel: 'Concept Layout',
-    discipline: 'Specialty Retail Homepage',
-    year: '2026',
-    summary:
-      'A minimalist broadsheet storefront concept replacing bloated popup-heavy coffee shops with an instant-scan single-origin lot table and grind switcher.',
-    role: 'Layout Prototype · UX & Code',
-    deliverables: ['Broadsheet Grid', 'Lot Index Table', 'Grind Selector'],
-    conceptId: 'kuroda-coffee',
-    challenge:
-      'Local roasters frequently lose mobile buyers behind 10%-off popups and slow hero sliders that hide current roasts, prices, and tasting notes.',
-    approach:
-      'Stripped the storefront down to calm paper tones, a clear weekly roast promise, and an editorial index table where every lot shows origin, tasting notes, grind, and price on one glance.',
-    decisions: [
-      {
-        heading: 'Scan before scrolling',
-        detail:
-          'Tabular prices and plain dot-separated tasting notes let repeat buyers pick a bag faster than scrolling giant photo carousels.',
-      },
-      {
-        heading: 'Instant grind selection',
-        detail:
-          'Whole Bean, Espresso, and Pour-Over toggles live right above the lot table so every row updates without page reloads.',
-      },
-    ],
-    outcomeNote:
-      'Honest coded concept layout demonstrating retail conversion clarity—not a past client.',
     mockupFocus: 'Coded live layout · Desktop & mobile',
   },
   {

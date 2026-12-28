@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ProjectCaseStudy } from '../data/projects';
 import { ConceptArtboard } from './ConceptArtboard';
 import { ImageWithFallback } from './ImageWithFallback';
+import { KettlerShowcase } from './KettlerShowcase';
 
 interface CaseStudyModalProps {
   project: ProjectCaseStudy | null;
@@ -53,16 +54,18 @@ export function CaseStudyModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="case-study-title"
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[#111110]/75 backdrop-blur-sm p-0 sm:p-6"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-[var(--obsidian)]/80 backdrop-blur-sm p-0 sm:p-6"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative max-h-[94vh] w-full max-w-[1080px] overflow-y-auto bg-[#F4F4F2] text-[#111110] rounded-t-md sm:rounded-sm border border-[#D6D6D0]">
+      <div className="animate-calm-enter relative max-h-[94vh] w-full max-w-[1120px] overflow-y-auto rounded-t-[var(--radius-stage)] sm:rounded-[var(--radius-stage)] border border-[var(--rule)] bg-[var(--canvas)] text-[var(--ink)]">
         {/* Sticky modal header */}
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b border-[#D6D6D0] bg-[#F4F4F2]/95 px-6 py-4 backdrop-blur-sm lg:px-10">
-          <div className="flex items-center gap-2 text-xs text-[#52524D] truncate">
-            <span className="font-mono-tabular text-[#C8321A]">{project.index}</span>
+        <div className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-[var(--rule)] bg-[var(--canvas)]/95 px-6 py-4 backdrop-blur-sm lg:px-10">
+          <div className="flex items-center gap-2 text-xs text-[var(--ink-muted)] truncate">
+            <span className="font-mono-spec font-medium text-[var(--accent)]">
+              {project.index}
+            </span>
             <span aria-hidden="true">/</span>
             <span>{project.kindLabel}</span>
             <span aria-hidden="true" className="hidden sm:inline">·</span>
@@ -74,7 +77,7 @@ export function CaseStudyModal({
             type="button"
             onClick={onClose}
             aria-label="Close case study"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-sm text-[#111110] hover:bg-[#EAEAE6] transition-colors shrink-0 cursor-pointer"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-[var(--radius-control)] border border-[var(--rule)] text-[var(--ink)] hover:bg-[var(--surface)] transition-colors shrink-0 cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -86,11 +89,11 @@ export function CaseStudyModal({
             <div className="max-w-2xl">
               <h2
                 id="case-study-title"
-                className="font-display text-3xl sm:text-5xl font-medium tracking-[-0.03em] text-[#111110]"
+                className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.035em] text-[var(--ink)]"
               >
                 {project.title}
               </h2>
-              <p className="mt-4 text-base sm:text-lg leading-relaxed text-[#52524D]">
+              <p className="mt-4 text-base sm:text-lg leading-relaxed text-[var(--ink-muted)]">
                 {project.summary}
               </p>
             </div>
@@ -100,7 +103,7 @@ export function CaseStudyModal({
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-sm bg-[#111110] px-5 py-3 text-sm font-medium text-[#F4F4F2] transition-colors hover:bg-[#C8321A] whitespace-nowrap shrink-0"
+                className="btn-jab btn-jab-dark px-6 py-3 text-sm"
               >
                 {project.liveLabel}
                 <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
@@ -112,7 +115,7 @@ export function CaseStudyModal({
                   onClose();
                   onRequestMockup(project.title);
                 }}
-                className="inline-flex items-center justify-center gap-2 rounded-sm bg-[#111110] px-5 py-3 text-sm font-medium text-[#F4F4F2] transition-colors hover:bg-[#C8321A] whitespace-nowrap shrink-0 cursor-pointer"
+                className="btn-jab btn-jab-dark px-6 py-3 text-sm"
               >
                 Request similar mockup
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -121,46 +124,57 @@ export function CaseStudyModal({
           </div>
 
           {/* Metadata row */}
-          <dl className="mt-8 grid grid-cols-1 gap-4 border-y border-[#D6D6D0] py-5 sm:grid-cols-3 text-sm">
+          <dl className="mt-8 grid grid-cols-1 gap-4 border-y border-[var(--rule)] py-5 sm:grid-cols-3 text-sm">
             <div>
-              <dt className="text-xs text-[#52524D]">Role</dt>
-              <dd className="mt-1 font-medium text-[#111110]">{project.role}</dd>
+              <dt className="font-mono-spec text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+                Role
+              </dt>
+              <dd className="mt-1 font-semibold text-[var(--ink)]">{project.role}</dd>
             </div>
             <div>
-              <dt className="text-xs text-[#52524D]">Deliverables</dt>
-              <dd className="mt-1 font-medium text-[#111110]">
+              <dt className="font-mono-spec text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+                Deliverables
+              </dt>
+              <dd className="mt-1 font-semibold text-[var(--ink)]">
                 {project.deliverables.join(' · ')}
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-[#52524D]">Year &amp; Status</dt>
-              <dd className="mt-1 font-medium text-[#111110]">
-                <span className="font-mono-tabular">{project.year}</span> · {project.kindLabel}
+              <dt className="font-mono-spec text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+                Year &amp; Status
+              </dt>
+              <dd className="mt-1 font-semibold text-[var(--ink)]">
+                <span className="font-mono-spec">{project.year}</span> · {project.kindLabel}
               </dd>
             </div>
           </dl>
 
-          {/* Real screenshots gallery for Skill-Chain */}
-          {hasScreenshots && project.screenshots && (
+          {/* Kettler Acoustics interactive 3-mode architectural dossier */}
+          {project.id === 'kettler-acoustics' && project.screenshots && (
+            <KettlerShowcase screenshots={project.screenshots} variant="modal" />
+          )}
+
+          {/* Skill-Chain real captures */}
+          {hasScreenshots && project.id !== 'kettler-acoustics' && project.screenshots && (
             <div className="mt-8">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <span className="font-mono-tabular text-xs text-[#52524D]">
-                  Live product captures · skill-chain.pages.dev
+                <span className="font-mono-spec text-xs text-[var(--ink-muted)]">
+                  Live captures · {project.liveUrl?.replace(/^https?:\/\//, '')}
                 </span>
                 <div
                   role="group"
                   aria-label="Select Skill-Chain screen"
-                  className="flex flex-wrap items-center gap-1 bg-[#EAEAE6] p-1 rounded-sm"
+                  className="flex flex-wrap items-center gap-2"
                 >
                   {project.screenshots.map((shot, idx) => (
                     <button
                       key={shot.src}
                       type="button"
                       onClick={() => setActiveShot(String(idx) as '0' | '1')}
-                      className={`px-3 py-1.5 text-xs font-medium rounded-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      className={`btn-jab px-4 py-1.5 text-xs ${
                         activeShot === String(idx)
-                          ? 'bg-[#111110] text-[#F4F4F2]'
-                          : 'text-[#52524D] hover:text-[#111110]'
+                          ? 'btn-jab-dark'
+                          : 'btn-jab-outline-light'
                       }`}
                     >
                       {shot.label}
@@ -169,10 +183,10 @@ export function CaseStudyModal({
                   <button
                     type="button"
                     onClick={() => setActiveShot('both')}
-                    className={`px-3 py-1.5 text-xs font-medium rounded-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`btn-jab px-4 py-1.5 text-xs ${
                       activeShot === 'both'
-                        ? 'bg-[#111110] text-[#F4F4F2]'
-                        : 'text-[#52524D] hover:text-[#111110]'
+                        ? 'btn-jab-dark'
+                        : 'btn-jab-outline-light'
                     }`}
                   >
                     Both Screens
@@ -184,18 +198,17 @@ export function CaseStudyModal({
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   {project.screenshots.map((shot) => (
                     <figure key={shot.src} className="space-y-2.5">
-                      <div className="overflow-hidden rounded-sm border border-[#D6D6D0] bg-[#161716]">
+                      <div className="overflow-hidden rounded-[var(--radius-stage)] border border-[var(--rule)] bg-[#161716]">
                         <ImageWithFallback
                           src={shot.src}
                           alt={shot.alt}
                           fallbackTitle={shot.label}
-                          fallbackMeta="Skill Chain Capture"
                           loading="eager"
                           className="w-full h-auto block"
                         />
                       </div>
-                      <figcaption className="text-xs leading-relaxed text-[#52524D]">
-                        <span className="font-medium text-[#111110]">{shot.label}:</span>{' '}
+                      <figcaption className="text-xs leading-relaxed text-[var(--ink-muted)]">
+                        <span className="font-semibold text-[var(--ink)]">{shot.label}:</span>{' '}
                         {shot.caption}
                       </figcaption>
                     </figure>
@@ -203,17 +216,16 @@ export function CaseStudyModal({
                 </div>
               ) : (
                 <figure className="space-y-3">
-                  <div className="overflow-hidden rounded-sm border border-[#D6D6D0] bg-[#161716]">
+                  <div className="overflow-hidden rounded-[var(--radius-stage)] border border-[var(--rule)] bg-[#161716]">
                     <ImageWithFallback
                       src={project.screenshots[Number(activeShot)].src}
                       alt={project.screenshots[Number(activeShot)].alt}
                       fallbackTitle={project.screenshots[Number(activeShot)].label}
-                      fallbackMeta="Skill Chain Capture"
                       loading="eager"
                       className="w-full h-auto block"
                     />
                   </div>
-                  <figcaption className="text-sm leading-relaxed text-[#52524D]">
+                  <figcaption className="text-sm leading-relaxed text-[var(--ink-muted)]">
                     {project.screenshots[Number(activeShot)].caption}
                   </figcaption>
                 </figure>
@@ -221,25 +233,25 @@ export function CaseStudyModal({
             </div>
           )}
 
-          {/* Live coded concept layout preview with Desktop/Mobile toggle */}
+          {/* Coded concept layout preview */}
           {project.conceptId && (
             <div className="mt-8">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <span className="font-mono-tabular text-xs text-[#52524D]">
-                  Interactive coded prototype · click options inside to test
+                <span className="font-mono-spec text-xs text-[var(--ink-muted)]">
+                  Interactive coded layout · test controls directly
                 </span>
                 <div
                   role="group"
                   aria-label="Preview viewport size"
-                  className="flex items-center gap-1 bg-[#EAEAE6] p-1 rounded-sm"
+                  className="flex items-center gap-2"
                 >
                   <button
                     type="button"
                     onClick={() => setConceptViewport('desktop')}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-sm transition-colors cursor-pointer ${
+                    className={`btn-jab px-4 py-1.5 text-xs ${
                       conceptViewport === 'desktop'
-                        ? 'bg-[#111110] text-[#F4F4F2]'
-                        : 'text-[#52524D] hover:text-[#111110]'
+                        ? 'btn-jab-dark'
+                        : 'btn-jab-outline-light'
                     }`}
                   >
                     <Monitor className="h-3.5 w-3.5" aria-hidden="true" />
@@ -248,10 +260,10 @@ export function CaseStudyModal({
                   <button
                     type="button"
                     onClick={() => setConceptViewport('mobile')}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-sm transition-colors cursor-pointer ${
+                    className={`btn-jab px-4 py-1.5 text-xs ${
                       conceptViewport === 'mobile'
-                        ? 'bg-[#111110] text-[#F4F4F2]'
-                        : 'text-[#52524D] hover:text-[#111110]'
+                        ? 'btn-jab-dark'
+                        : 'btn-jab-outline-light'
                     }`}
                   >
                     <Smartphone className="h-3.5 w-3.5" aria-hidden="true" />
@@ -260,9 +272,9 @@ export function CaseStudyModal({
                 </div>
               </div>
 
-              <div className="flex justify-center rounded-sm border border-[#D6D6D0] bg-[#E2E2DC] p-4 sm:p-6">
+              <div className="flex justify-center rounded-[var(--radius-stage)] border border-[var(--rule)] bg-[var(--surface)] p-4 sm:p-6">
                 <div
-                  className={`overflow-hidden rounded-sm border border-[#D6D6D0] transition-all duration-300 ${
+                  className={`overflow-hidden rounded-[var(--radius-control)] transition-all duration-300 ${
                     conceptViewport === 'mobile'
                       ? 'w-full max-w-[360px] min-h-[420px]'
                       : 'w-full min-h-[420px]'
@@ -281,42 +293,46 @@ export function CaseStudyModal({
           {/* Narrative blocks */}
           <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2">
             <div>
-              <h3 className="font-mono-tabular text-xs text-[#52524D]">01. The friction</h3>
-              <p className="mt-3 text-base leading-relaxed text-[#111110]">{project.challenge}</p>
+              <h3 className="font-mono-spec text-xs text-[var(--accent)]">01 · The friction</h3>
+              <p className="mt-3 text-base leading-relaxed text-[var(--ink)]">{project.challenge}</p>
             </div>
             <div>
-              <h3 className="font-mono-tabular text-xs text-[#52524D]">02. The direction</h3>
-              <p className="mt-3 text-base leading-relaxed text-[#111110]">{project.approach}</p>
+              <h3 className="font-mono-spec text-xs text-[var(--accent)]">02 · The direction</h3>
+              <p className="mt-3 text-base leading-relaxed text-[var(--ink)]">{project.approach}</p>
             </div>
           </div>
 
-          {/* Key design decisions */}
-          <div className="mt-10 border-t border-[#D6D6D0] pt-8">
-            <h3 className="font-mono-tabular text-xs text-[#52524D]">03. Key decisions</h3>
+          {/* Decisions */}
+          <div className="mt-10 border-t border-[var(--rule)] pt-8">
+            <h3 className="font-mono-spec text-xs text-[var(--accent)]">03 · Key decisions</h3>
             <div className="mt-5 grid grid-cols-1 gap-6 md:grid-cols-3">
               {project.decisions.map((decision, idx) => (
                 <div key={decision.heading}>
-                  <span className="font-mono-tabular text-xs text-[#C8321A]">0{idx + 1}</span>
-                  <h4 className="mt-1 font-display text-lg font-medium text-[#111110]">
+                  <span className="font-mono-spec text-xs text-[var(--ink-muted)]">
+                    0{idx + 1}
+                  </span>
+                  <h4 className="mt-1 font-display text-lg font-bold tracking-[-0.02em] text-[var(--ink)]">
                     {decision.heading}
                   </h4>
-                  <p className="mt-2 text-sm leading-relaxed text-[#52524D]">{decision.detail}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--ink-muted)]">
+                    {decision.detail}
+                  </p>
                 </div>
               ))}
             </div>
           </div>
 
           {/* Outcome note */}
-          <p className="mt-8 border-t border-[#D6D6D0] pt-6 text-sm text-[#52524D]">
+          <p className="mt-8 border-t border-[var(--rule)] pt-6 text-sm text-[var(--ink-muted)]">
             {project.outcomeNote}
           </p>
 
-          {/* Modal footer navigation */}
-          <div className="mt-8 flex items-center justify-between gap-4 border-t border-[#D6D6D0] pt-6">
+          {/* Footer nav */}
+          <div className="mt-8 flex items-center justify-between gap-4 border-t border-[var(--rule)] pt-6">
             <button
               type="button"
               onClick={() => onSelectProject('prev')}
-              className="link-underline text-sm font-medium text-[#111110] cursor-pointer"
+              className="studio-link text-sm font-semibold text-[var(--ink)] cursor-pointer"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               Previous project
@@ -324,7 +340,7 @@ export function CaseStudyModal({
             <button
               type="button"
               onClick={() => onSelectProject('next')}
-              className="link-underline text-sm font-medium text-[#111110] cursor-pointer"
+              className="studio-link text-sm font-semibold text-[var(--ink)] cursor-pointer"
             >
               Next project
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

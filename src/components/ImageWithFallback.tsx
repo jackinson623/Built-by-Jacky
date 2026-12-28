@@ -24,12 +24,12 @@ export function ImageWithFallback({
       <div
         role="img"
         aria-label={alt}
-        className={`flex flex-col justify-between bg-[#EAEAE6] p-6 text-[#111110] ${className}`}
+        className={`flex flex-col justify-between bg-[var(--surface)] p-6 text-[var(--ink)] ${className}`}
       >
-        <span className="font-mono-tabular text-xs text-[#52524D]">
+        <span className="font-mono-spec text-xs text-[var(--ink-muted)]">
           {fallbackMeta || 'Visual study'}
         </span>
-        <span className="font-display text-2xl font-medium tracking-tight">{fallbackTitle}</span>
+        <span className="font-display text-2xl font-bold tracking-tight">{fallbackTitle}</span>
       </div>
     );
   }

@@ -67,269 +67,276 @@ export function ContactSection({ prefilledGoal = '' }: ContactSectionProps) {
   return (
     <section
       id="contact"
-      className="mx-auto max-w-[1280px] px-6 py-24 lg:px-10 lg:py-32"
+      className="scroll-mt-20 bg-[var(--surface-elevated)] text-[var(--ink)] border-t border-[var(--rule)]"
     >
-      <div className="grid grid-cols-1 gap-16 lg:grid-cols-12">
-        {/* Left column: Direct contact info */}
-        <div className="lg:col-span-5">
-          <p className="font-mono-tabular text-xs text-[#52524D]">
-            Direct inquiries · Free mockup slots
-          </p>
-          <h2 className="mt-3 font-display text-3xl sm:text-5xl font-medium tracking-[-0.03em] leading-[1.08] text-[#111110]">
-            Send me your site. I&apos;ll sketch a cleaner version for free.
-          </h2>
-          <p className="mt-5 max-w-md text-base leading-relaxed text-[#52524D]">
-            No discovery call required and no obligation. Share your current link or Instagram and I&apos;ll reply with a focused homepage concept you can keep either way.
-          </p>
+      <div className="mx-auto max-w-[1320px] px-5 py-24 sm:px-8 lg:px-12 lg:py-32">
+        <div className="grid grid-cols-1 gap-16 lg:grid-cols-12">
+          {/* Left column */}
+          <div className="lg:col-span-5">
+            <p className="font-mono-spec text-xs text-[var(--accent)]">
+              Direct inquiries · Free mockup slots
+            </p>
+            <h2 className="mt-3 font-display text-3xl sm:text-5xl font-bold tracking-[-0.035em] leading-[1.06] text-[var(--ink)]">
+              Send your link. Get a{' '}
+              <span className="font-editorial italic font-normal text-[var(--accent)]">
+                sharper
+              </span>{' '}
+              first draft free.
+            </h2>
+            <p className="mt-5 max-w-[46ch] text-base leading-relaxed text-[var(--ink-muted)]">
+              No sales deck and no obligation. Share your website or Instagram handle and I&apos;ll send back a tailored homepage concept you can keep either way.
+            </p>
 
-          <dl className="mt-10 divide-y divide-[#D6D6D0] border-y border-[#D6D6D0]">
-            <div className="flex items-center justify-between gap-4 py-4">
-              <div>
-                <dt className="text-xs text-[#52524D]">Email</dt>
-                <dd className="mt-0.5 text-sm sm:text-base font-medium text-[#111110]">
-                  <a
-                    href={`mailto:${CONTACT_EMAIL}`}
-                    className="link-underline"
-                  >
-                    {CONTACT_EMAIL}
-                  </a>
-                </dd>
-              </div>
-              <button
-                type="button"
-                onClick={handleCopyEmail}
-                aria-label="Copy email address"
-                className="inline-flex h-9 items-center gap-1.5 rounded-sm border border-[#D6D6D0] px-3 text-xs font-medium text-[#111110] transition-colors hover:bg-[#EAEAE6] shrink-0 cursor-pointer"
-              >
-                {copiedEmail ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-[#C8321A]" aria-hidden="true" />
-                    Copied
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                    Copy
-                  </>
-                )}
-              </button>
-            </div>
-
-            <div className="flex items-center justify-between gap-4 py-4">
-              <div>
-                <dt className="text-xs text-[#52524D]">Instagram DM</dt>
-                <dd className="mt-0.5 text-sm sm:text-base font-medium text-[#111110]">
-                  <a
-                    href={INSTAGRAM_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="link-underline"
-                  >
-                    {INSTAGRAM_HANDLE}
-                  </a>
-                </dd>
-              </div>
-              <a
-                href={INSTAGRAM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-9 items-center gap-1.5 rounded-sm border border-[#D6D6D0] px-3 text-xs font-medium text-[#111110] transition-colors hover:bg-[#EAEAE6] shrink-0"
-              >
-                Open IG
-                <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
-            </div>
-          </dl>
-        </div>
-
-        {/* Right column: Clean minimalist contact form */}
-        <div className="lg:col-span-6 lg:col-start-7">
-          {submittedData ? (
-            <div
-              className="border border-[#D6D6D0] bg-[#EAEAE6] p-8 sm:p-10 rounded-sm"
-              role="status"
-              aria-live="polite"
-            >
-              <div className="flex items-center gap-2 text-xs font-mono-tabular text-[#C8321A]">
-                <Check className="h-4 w-4" aria-hidden="true" />
-                <span>Brief prepared for Jacky</span>
-              </div>
-              <h3 className="mt-3 font-display text-2xl sm:text-3xl font-medium tracking-tight text-[#111110]">
-                Thanks, {submittedData.name}. Your mockup request is ready to send.
-              </h3>
-              <p className="mt-3 text-sm leading-relaxed text-[#52524D]">
-                Click below to send this directly via your email app to{' '}
-                <span className="font-medium text-[#111110]">{CONTACT_EMAIL}</span>, or DM{' '}
-                <span className="font-medium text-[#111110]">{INSTAGRAM_HANDLE}</span> on Instagram with your link.
-              </p>
-
-              <dl className="mt-6 space-y-2 border-y border-[#D6D6D0] py-4 text-sm">
-                <div className="flex justify-between gap-4">
-                  <dt className="text-[#52524D]">Reply email</dt>
-                  <dd className="font-medium text-[#111110]">{submittedData.email}</dd>
+            <dl className="mt-10 divide-y divide-[var(--rule)] border-y border-[var(--rule)]">
+              <div className="flex items-center justify-between gap-4 py-4">
+                <div>
+                  <dt className="font-mono-spec text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+                    Email
+                  </dt>
+                  <dd className="mt-0.5 text-sm sm:text-base font-semibold text-[var(--ink)]">
+                    <a href={`mailto:${CONTACT_EMAIL}`} className="studio-link">
+                      {CONTACT_EMAIL}
+                    </a>
+                  </dd>
                 </div>
-                <div className="flex justify-between gap-4">
-                  <dt className="text-[#52524D]">Site / handle</dt>
-                  <dd className="font-medium text-[#111110]">{submittedData.siteOrHandle}</dd>
-                </div>
-              </dl>
-
-              <div className="mt-6 flex flex-wrap items-center gap-4">
-                <a
-                  href={buildMailtoUrl(submittedData, CONTACT_EMAIL)}
-                  className="inline-flex items-center justify-center gap-2 rounded-sm bg-[#111110] px-5 py-3 text-sm font-medium text-[#F4F4F2] transition-colors hover:bg-[#C8321A]"
-                >
-                  <Mail className="h-4 w-4" aria-hidden="true" />
-                  Send via email app
-                </a>
                 <button
                   type="button"
-                  onClick={handleReset}
-                  className="link-underline text-sm font-medium text-[#52524D] hover:text-[#111110] cursor-pointer"
+                  onClick={handleCopyEmail}
+                  aria-label="Copy email address"
+                  className="btn-jab btn-jab-outline-light px-4 py-2 text-xs"
                 >
-                  Start another request
+                  {copiedEmail ? (
+                    <>
+                      <Check className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+                      Copied
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                      Copy
+                    </>
+                  )}
                 </button>
               </div>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit} noValidate className="space-y-6">
-              <div>
-                <label
-                  htmlFor="inquiry-name"
-                  className="block text-xs font-medium text-[#111110]"
-                >
-                  Your name
-                </label>
-                <input
-                  id="inquiry-name"
-                  name="name"
-                  type="text"
-                  autoComplete="name"
-                  value={form.name}
-                  onChange={(e) => {
-                    setForm((prev) => ({ ...prev, name: e.target.value }));
-                    if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
-                  }}
-                  placeholder="Alex Rivera"
-                  aria-invalid={Boolean(errors.name)}
-                  aria-describedby={errors.name ? 'inquiry-name-error' : undefined}
-                  className={`mt-2 w-full border-b bg-transparent py-3 text-base text-[#111110] placeholder:text-[#8E8E87] focus:border-[#111110] focus:outline-none transition-colors ${
-                    errors.name ? 'border-[#C8321A]' : 'border-[#BDBDB5]'
-                  }`}
-                />
-                {errors.name && (
-                  <p id="inquiry-name-error" className="mt-1.5 text-xs text-[#C8321A]">
-                    {errors.name}
-                  </p>
-                )}
-              </div>
 
-              <div>
-                <label
-                  htmlFor="inquiry-email"
-                  className="block text-xs font-medium text-[#111110]"
+              <div className="flex items-center justify-between gap-4 py-4">
+                <div>
+                  <dt className="font-mono-spec text-[11px] uppercase tracking-wider text-[var(--ink-muted)]">
+                    Instagram DM
+                  </dt>
+                  <dd className="mt-0.5 text-sm sm:text-base font-semibold text-[var(--ink)]">
+                    <a
+                      href={INSTAGRAM_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="studio-link"
+                    >
+                      {INSTAGRAM_HANDLE}
+                    </a>
+                  </dd>
+                </div>
+                <a
+                  href={INSTAGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-jab btn-jab-outline-light px-4 py-2 text-xs"
                 >
-                  Email address
-                </label>
-                <input
-                  id="inquiry-email"
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  value={form.email}
-                  onChange={(e) => {
-                    setForm((prev) => ({ ...prev, email: e.target.value }));
-                    if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
-                  }}
-                  placeholder="you@company.com"
-                  aria-invalid={Boolean(errors.email)}
-                  aria-describedby={errors.email ? 'inquiry-email-error' : undefined}
-                  className={`mt-2 w-full border-b bg-transparent py-3 text-base text-[#111110] placeholder:text-[#8E8E87] focus:border-[#111110] focus:outline-none transition-colors ${
-                    errors.email ? 'border-[#C8321A]' : 'border-[#BDBDB5]'
-                  }`}
-                />
-                {errors.email && (
-                  <p id="inquiry-email-error" className="mt-1.5 text-xs text-[#C8321A]">
-                    {errors.email}
-                  </p>
-                )}
+                  Open IG
+                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
               </div>
+            </dl>
+          </div>
 
-              <div>
-                <label
-                  htmlFor="inquiry-site"
-                  className="block text-xs font-medium text-[#111110]"
-                >
-                  Current website or Instagram handle
-                </label>
-                <input
-                  id="inquiry-site"
-                  name="siteOrHandle"
-                  type="text"
-                  value={form.siteOrHandle}
-                  onChange={(e) => {
-                    setForm((prev) => ({ ...prev, siteOrHandle: e.target.value }));
-                    if (errors.siteOrHandle) {
-                      setErrors((prev) => ({ ...prev, siteOrHandle: undefined }));
-                    }
-                  }}
-                  placeholder="yourbusiness.com or @handle"
-                  aria-invalid={Boolean(errors.siteOrHandle)}
-                  aria-describedby={errors.siteOrHandle ? 'inquiry-site-error' : undefined}
-                  className={`mt-2 w-full border-b bg-transparent py-3 text-base text-[#111110] placeholder:text-[#8E8E87] focus:border-[#111110] focus:outline-none transition-colors ${
-                    errors.siteOrHandle ? 'border-[#C8321A]' : 'border-[#BDBDB5]'
-                  }`}
-                />
-                {errors.siteOrHandle && (
-                  <p id="inquiry-site-error" className="mt-1.5 text-xs text-[#C8321A]">
-                    {errors.siteOrHandle}
-                  </p>
-                )}
-              </div>
+          {/* Right column: minimalist contact form */}
+          <div className="lg:col-span-6 lg:col-start-7">
+            {submittedData ? (
+              <div
+                className="animate-calm-enter rounded-[var(--radius-stage)] border border-[var(--rule)] bg-[var(--canvas)] p-8 sm:p-10"
+                role="status"
+                aria-live="polite"
+              >
+                <div className="flex items-center gap-2 font-mono-spec text-xs text-[var(--accent)]">
+                  <Check className="h-4 w-4" aria-hidden="true" />
+                  <span>Brief prepared for Jacky</span>
+                </div>
+                <h3 className="mt-3 font-display text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-[var(--ink)]">
+                  Thanks, {submittedData.name}. Ready to send.
+                </h3>
+                <p className="mt-3 text-sm leading-relaxed text-[var(--ink-muted)]">
+                  Open your email client below to send directly to{' '}
+                  <span className="font-semibold text-[var(--ink)]">{CONTACT_EMAIL}</span>, or DM{' '}
+                  <span className="font-semibold text-[var(--ink)]">{INSTAGRAM_HANDLE}</span> on Instagram.
+                </p>
 
-              <div>
-                <label
-                  htmlFor="inquiry-goal"
-                  className="block text-xs font-medium text-[#111110]"
-                >
-                  What should the new site do better?
-                </label>
-                <textarea
-                  id="inquiry-goal"
-                  name="goal"
-                  rows={3}
-                  value={form.goal}
-                  onChange={(e) => {
-                    setForm((prev) => ({ ...prev, goal: e.target.value }));
-                    if (errors.goal) setErrors((prev) => ({ ...prev, goal: undefined }));
-                  }}
-                  placeholder="More mobile bookings, sharper look, clearer offer..."
-                  aria-invalid={Boolean(errors.goal)}
-                  aria-describedby={errors.goal ? 'inquiry-goal-error' : undefined}
-                  className={`mt-2 w-full resize-none border-b bg-transparent py-3 text-base text-[#111110] placeholder:text-[#8E8E87] focus:border-[#111110] focus:outline-none transition-colors ${
-                    errors.goal ? 'border-[#C8321A]' : 'border-[#BDBDB5]'
-                  }`}
-                />
-                {errors.goal && (
-                  <p id="inquiry-goal-error" className="mt-1.5 text-xs text-[#C8321A]">
-                    {errors.goal}
-                  </p>
-                )}
-              </div>
+                <dl className="mt-6 space-y-2 border-y border-[var(--rule)] py-4 text-sm">
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-[var(--ink-muted)]">Reply email</dt>
+                    <dd className="font-semibold text-[var(--ink)]">{submittedData.email}</dd>
+                  </div>
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-[var(--ink-muted)]">Site / handle</dt>
+                    <dd className="font-semibold text-[var(--ink)]">{submittedData.siteOrHandle}</dd>
+                  </div>
+                </dl>
 
-              <div className="pt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <button
-                  type="submit"
-                  className="inline-flex items-center justify-center rounded-sm bg-[#111110] px-7 py-3.5 text-sm font-medium text-[#F4F4F2] transition-colors duration-200 hover:bg-[#C8321A] whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  Request free mockup
-                </button>
-                <span className="text-xs text-[#52524D]">
-                  Replies within 24 hours.
-                </span>
+                <div className="mt-6 flex flex-wrap items-center gap-5">
+                  <a
+                    href={buildMailtoUrl(submittedData, CONTACT_EMAIL)}
+                    className="btn-jab btn-jab-dark px-6 py-3 text-sm"
+                  >
+                    <Mail className="h-4 w-4" aria-hidden="true" />
+                    Send via email app
+                  </a>
+                  <button
+                    type="button"
+                    onClick={handleReset}
+                    className="studio-link text-sm font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)] cursor-pointer"
+                  >
+                    Start another request
+                  </button>
+                </div>
               </div>
-            </form>
-          )}
+            ) : (
+              <form onSubmit={handleSubmit} noValidate className="space-y-6">
+                <div>
+                  <label
+                    htmlFor="inquiry-name"
+                    className="block font-mono-spec text-xs text-[var(--ink)]"
+                  >
+                    Your name
+                  </label>
+                  <input
+                    id="inquiry-name"
+                    name="name"
+                    type="text"
+                    autoComplete="name"
+                    value={form.name}
+                    onChange={(e) => {
+                      setForm((prev) => ({ ...prev, name: e.target.value }));
+                      if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
+                    }}
+                    placeholder="Alex Rivera"
+                    aria-invalid={Boolean(errors.name)}
+                    aria-describedby={errors.name ? 'inquiry-name-error' : undefined}
+                    className={`mt-2 w-full border-b bg-transparent py-3 text-base text-[var(--ink)] placeholder:text-[#7e827b] focus:border-[var(--obsidian)] focus:outline-none transition-colors ${
+                      errors.name ? 'border-[var(--danger)]' : 'border-[var(--rule)]'
+                    }`}
+                  />
+                  {errors.name && (
+                    <p id="inquiry-name-error" className="mt-1.5 text-xs font-medium text-[var(--danger)]">
+                      {errors.name}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="inquiry-email"
+                    className="block font-mono-spec text-xs text-[var(--ink)]"
+                  >
+                    Email address
+                  </label>
+                  <input
+                    id="inquiry-email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    value={form.email}
+                    onChange={(e) => {
+                      setForm((prev) => ({ ...prev, email: e.target.value }));
+                      if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
+                    }}
+                    placeholder="you@company.com"
+                    aria-invalid={Boolean(errors.email)}
+                    aria-describedby={errors.email ? 'inquiry-email-error' : undefined}
+                    className={`mt-2 w-full border-b bg-transparent py-3 text-base text-[var(--ink)] placeholder:text-[#7e827b] focus:border-[var(--obsidian)] focus:outline-none transition-colors ${
+                      errors.email ? 'border-[var(--danger)]' : 'border-[var(--rule)]'
+                    }`}
+                  />
+                  {errors.email && (
+                    <p id="inquiry-email-error" className="mt-1.5 text-xs font-medium text-[var(--danger)]">
+                      {errors.email}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="inquiry-site"
+                    className="block font-mono-spec text-xs text-[var(--ink)]"
+                  >
+                    Current website or Instagram handle
+                  </label>
+                  <input
+                    id="inquiry-site"
+                    name="siteOrHandle"
+                    type="text"
+                    value={form.siteOrHandle}
+                    onChange={(e) => {
+                      setForm((prev) => ({ ...prev, siteOrHandle: e.target.value }));
+                      if (errors.siteOrHandle) {
+                        setErrors((prev) => ({ ...prev, siteOrHandle: undefined }));
+                      }
+                    }}
+                    placeholder="yourbusiness.com or @handle"
+                    aria-invalid={Boolean(errors.siteOrHandle)}
+                    aria-describedby={errors.siteOrHandle ? 'inquiry-site-error' : undefined}
+                    className={`mt-2 w-full border-b bg-transparent py-3 text-base text-[var(--ink)] placeholder:text-[#7e827b] focus:border-[var(--obsidian)] focus:outline-none transition-colors ${
+                      errors.siteOrHandle ? 'border-[var(--danger)]' : 'border-[var(--rule)]'
+                    }`}
+                  />
+                  {errors.siteOrHandle && (
+                    <p id="inquiry-site-error" className="mt-1.5 text-xs font-medium text-[var(--danger)]">
+                      {errors.siteOrHandle}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="inquiry-goal"
+                    className="block font-mono-spec text-xs text-[var(--ink)]"
+                  >
+                    What should the new site do better?
+                  </label>
+                  <textarea
+                    id="inquiry-goal"
+                    name="goal"
+                    rows={3}
+                    value={form.goal}
+                    onChange={(e) => {
+                      setForm((prev) => ({ ...prev, goal: e.target.value }));
+                      if (errors.goal) setErrors((prev) => ({ ...prev, goal: undefined }));
+                    }}
+                    placeholder="More mobile bookings, sharper look, clearer offer..."
+                    aria-invalid={Boolean(errors.goal)}
+                    aria-describedby={errors.goal ? 'inquiry-goal-error' : undefined}
+                    className={`mt-2 w-full resize-none border-b bg-transparent py-3 text-base text-[var(--ink)] placeholder:text-[#7e827b] focus:border-[var(--obsidian)] focus:outline-none transition-colors ${
+                      errors.goal ? 'border-[var(--danger)]' : 'border-[var(--rule)]'
+                    }`}
+                  />
+                  {errors.goal && (
+                    <p id="inquiry-goal-error" className="mt-1.5 text-xs font-medium text-[var(--danger)]">
+                      {errors.goal}
+                    </p>
+                  )}
+                </div>
+
+                <div className="pt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <button
+                    type="submit"
+                    className="btn-jab btn-jab-dark px-7 py-3.5 text-sm"
+                  >
+                    Request free mockup
+                  </button>
+                  <span className="font-mono-spec text-xs text-[var(--ink-muted)]">
+                    Replies within 24 hours.
+                  </span>
+                </div>
+              </form>
+            )}
+          </div>
         </div>
       </div>
     </section>
