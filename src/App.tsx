@@ -42,7 +42,7 @@ const ORDERED_PROJECTS = [...PROJECTS].sort(
   (a, b) => WORK_ORDER.indexOf(a.id) - WORK_ORDER.indexOf(b.id),
 );
 
-const HERO_CLOUD_IMAGE = '/assets/aistudio/Emerald_Sunlit_Cloudscape_753fe346.png';
+const HERO_CLOUD_IMAGE = '/assets/aistudio/Silver_Linings_in_a_Stormy_Sky_09a3f9ef.png';
 const HEADER_HEIGHT = 76;
 
 export default function App() {
@@ -383,25 +383,25 @@ export default function App() {
       <div ref={wrapperRef} id="smooth-wrapper">
         <div ref={contentRef} id="smooth-content">
           <main>
-            {/* SCENE 01 — Full-bleed atmospheric emerald cloud hero with calmed ScrollSmoother parallax */}
+            {/* SCENE 01 — Full-bleed atmospheric cobalt cloud hero with calmed ScrollSmoother parallax */}
             <section
               id="hero-scene"
-              className="relative flex min-h-[100svh] w-full flex-col justify-end overflow-hidden bg-[#09110c] text-[var(--obsidian-ink)]"
+              className="relative flex min-h-[100svh] w-full flex-col justify-end overflow-hidden bg-[#08101c] text-[var(--obsidian-ink)]"
             >
               <img
                 src={HERO_CLOUD_IMAGE}
-                alt="Dramatic deep forest emerald cumulus clouds with warm diagonal sunbeams"
+                alt="Dramatic deep cobalt storm clouds backlit by silver-blue sunbeams"
                 data-speed="0.90"
                 referrerPolicy="no-referrer"
                 loading="eager"
                 decoding="async"
-                className="pointer-events-none absolute -top-[8%] left-0 h-[116%] w-full object-cover object-center brightness-[0.90] contrast-[1.06] saturate-[0.76] will-change-transform"
+                className="pointer-events-none absolute -top-[8%] left-0 h-[116%] w-full object-cover object-center brightness-[0.94] contrast-[1.04] will-change-transform"
               />
 
-              {/* Subtle forest-obsidian editorial scrim for crisp headline legibility */}
+              {/* Subtle cobalt-obsidian editorial scrim melting smoothly into the page */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(8,12,9,0.44)_0%,rgba(8,12,9,0.16)_38%,rgba(10,14,11,0.74)_80%,rgba(14,16,14,0.94)_100%)]"
+                className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(7,13,22,0.34)_0%,rgba(7,13,22,0.12)_38%,rgba(9,15,24,0.72)_80%,rgba(11,16,22,0.95)_100%)]"
               />
 
               {/* Ownable coded Registration Motif intersecting the cloud plane */}

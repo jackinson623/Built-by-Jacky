@@ -9,20 +9,20 @@
   --ink-muted: #4a4f49;
   --rule: #cdc6b9;
 
-  /* Dark architectural obsidian system */
-  --obsidian: #0e100e;
-  --obsidian-surface: #171a17;
-  --obsidian-surface-alt: #1e221e;
-  --obsidian-rule: #2a2f2a;
+  /* Dark architectural slate-obsidian system */
+  --obsidian: #0b1016;
+  --obsidian-surface: #131a23;
+  --obsidian-surface-alt: #192330;
+  --obsidian-rule: #253242;
   --obsidian-ink: #f2efe9;
-  --obsidian-muted: #a6aba4;
+  --obsidian-muted: #a3b0bf;
 
-  /* Disciplined accent family */
-  --accent: #234733;
-  --accent-hover: #193425;
-  --signal: #c6fa50;
-  --signal-hover: #d4ff6e;
-  --signal-ink: #0e100e;
+  /* Disciplined glacier-blue & slate-cobalt accent family */
+  --accent: #234e75;
+  --accent-hover: #193a59;
+  --signal: #9fd8ff;
+  --signal-hover: #bfe6ff;
+  --signal-ink: #08111c;
   --danger: #b43622;
 
   /* Unified architectural geometry */
@@ -135,7 +135,7 @@
 .btn-jab-outline-dark:hover {
   border-color: var(--signal);
   color: var(--signal);
-  background-color: rgba(198, 250, 80, 0.06);
+  background-color: rgba(159, 216, 255, 0.08);
 }
 
 .btn-jab-outline-light {
