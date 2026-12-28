@@ -22,14 +22,14 @@ const LIVE_LINKS = [
 
 interface NavbarProps {
   activeSection: string;
-  scrollProgress: number;
+  progressBarRef: React.RefObject<HTMLDivElement | null>;
   onNavigate: (id: string) => void;
   onRequestMockup: () => void;
 }
 
 export function Navbar({
   activeSection,
-  scrollProgress,
+  progressBarRef,
   onNavigate,
   onRequestMockup,
 }: NavbarProps) {
@@ -69,14 +69,15 @@ export function Navbar({
 
   return (
     <>
-      {/* Subtle 2px top scroll progress rule */}
+      {/* Subtle 2px top scroll progress rule (updated directly via DOM ref for zero scroll lag) */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed top-0 left-0 right-0 z-50 h-[2px] overflow-hidden"
       >
         <div
-          className="h-full origin-left bg-[var(--signal)] transition-transform duration-100 ease-out"
-          style={{ transform: `scaleX(${Math.min(1, Math.max(0, scrollProgress))})` }}
+          ref={progressBarRef}
+          className="h-full origin-left bg-[var(--signal)] will-change-transform"
+          style={{ transform: 'scaleX(0)' }}
         />
       </div>
 
@@ -247,31 +248,6 @@ export function Navbar({
           </div>
         </div>
       </header>
-
-      {/* Subtle Carnevale-style right-edge vertical section dots (desktop) */}
-      <aside
-        aria-label="Section quick jump"
-        className="hidden lg:flex fixed right-5 top-1/2 -translate-y-1/2 z-30 flex-col items-center gap-2.5 rounded-full bg-black/35 px-2 py-3 backdrop-blur-sm"
-      >
-        {NAV_ITEMS.map((item) => {
-          const isActive = activeSection === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => onNavigate(item.id)}
-              title={item.label}
-              aria-label={`Jump to ${item.label}`}
-              aria-current={isActive ? 'true' : undefined}
-              className={`rounded-full transition-all duration-200 cursor-pointer ${
-                isActive
-                  ? 'h-2.5 w-2.5 bg-[var(--signal)] scale-110'
-                  : 'h-1.5 w-1.5 bg-white/55 hover:bg-white'
-              }`}
-            />
-          );
-        })}
-      </aside>
     </>
   );
 }

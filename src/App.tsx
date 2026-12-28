@@ -1,4 +1,5 @@
 import gsap from 'gsap';
+import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowRight, ArrowUpRight, Moon, Sun } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -10,6 +11,7 @@ import { ImageWithFallback } from './components/ImageWithFallback';
 import { KettlerShowcase } from './components/KettlerShowcase';
 import { MockupComparator } from './components/MockupComparator';
 import { NAV_ITEMS, Navbar } from './components/Navbar';
+import { RegistrationMotif } from './components/RegistrationMotif';
 import {
   KETTLER_SCREENSHOTS,
   PROCESS_STEPS,
@@ -24,110 +26,264 @@ import {
   smoothScrollToY,
 } from './utils/scrollNav';
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 
 type FilterValue = 'all' | ProjectKind;
 
-const FILTER_OPTIONS: Array<{ value: FilterValue; label: string; count: number }> = [
-  { value: 'all', label: 'All Work', count: PROJECTS.length },
-  {
-    value: 'shipped',
-    label: 'Shipped',
-    count: PROJECTS.filter((p) => p.kind === 'shipped').length,
-  },
-  {
-    value: 'concept',
-    label: 'Concept Layouts',
-    count: PROJECTS.filter((p) => p.kind === 'concept').length,
-  },
+const FILTER_OPTIONS: Array<{ value: FilterValue; label: string }> = [
+  { value: 'all', label: 'All' },
+  { value: 'shipped', label: 'Shipped' },
+  { value: 'concept', label: 'Concepts' },
 ];
 
-const MARQUEE_PHRASES = [
-  'Kettler Acoustics',
-  'Skill-Chain',
-  'Free Homepage Mockups',
-  'Real Code, Zero Templates',
-  'Built by Jacky',
-];
+// Order Selected Work so Skill-Chain leads immediately after the Kettler scroll stage
+const WORK_ORDER = ['skill-chain', 'iron-chalk', 'solis-physio', 'kettler-acoustics'];
+const ORDERED_PROJECTS = [...PROJECTS].sort(
+  (a, b) => WORK_ORDER.indexOf(a.id) - WORK_ORDER.indexOf(b.id),
+);
 
-const HEADER_HEIGHT = 70;
+const HERO_CLOUD_IMAGE = '/assets/aistudio/Emerald_Sunlit_Cloudscape_753fe346.png';
+const HEADER_HEIGHT = 76;
 
 export default function App() {
-  const rootRef = useRef<HTMLDivElement>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const progressBarRef = useRef<HTMLDivElement>(null);
+  const smootherRef = useRef<ScrollSmoother | null>(null);
   const activeScrollRef = useRef<SmoothScrollHandle | null>(null);
   const navLockRef = useRef<string | null>(null);
+  const activeSectionRef = useRef<string>('showcase');
+  const scrollMetricsRef = useRef<{
+    scrollable: number;
+    contentHeight: number;
+    positions: Array<{ id: string; top: number }>;
+  }>({ scrollable: 1, contentHeight: 1, positions: [] });
 
   const [filter, setFilter] = useState<FilterValue>('all');
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
-  const [heroSheetIdx, setHeroSheetIdx] = useState<number>(0);
   const [skillTheme, setSkillTheme] = useState<'dark' | 'light'>('dark');
-  const [scrollProgress, setScrollProgress] = useState(0);
   const [activeSection, setActiveSection] = useState<string>('showcase');
   const [prefilledGoal, setPrefilledGoal] = useState('');
+  const [smootherReady, setSmootherReady] = useState(false);
 
   const filteredProjects = useMemo(() => {
-    if (filter === 'all') return PROJECTS;
-    return PROJECTS.filter((project) => project.kind === filter);
+    if (filter === 'all') return ORDERED_PROJECTS;
+    return ORDERED_PROJECTS.filter((project) => project.kind === filter);
   }, [filter]);
 
   const selectedProject: ProjectCaseStudy | null = useMemo(
-    () => PROJECTS.find((p) => p.id === selectedProjectId) ?? null,
+    () => ORDERED_PROJECTS.find((p) => p.id === selectedProjectId) ?? null,
     [selectedProjectId],
   );
 
-  // Scroll progress + bidirectional active-section tracking
-  useEffect(() => {
-    const syncScrollState = () => {
-      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
-      setScrollProgress(scrollable > 0 ? window.scrollY / scrollable : 0);
+  // Cache section positions & total scrollable height so scroll frames never trigger layout reflow
+  // Note: uses plain DOM geometry (never smoother.offset()) so it is 100% safe inside ScrollTrigger refresh callbacks
+  const measureScrollLayout = useCallback(() => {
+    const contentEl = contentRef.current;
+    const contentHeight = contentEl?.scrollHeight ?? document.documentElement.scrollHeight;
+    const currentY = smootherRef.current ? smootherRef.current.scrollTop() : window.scrollY;
+    const scrollable = Math.max(0, contentHeight - window.innerHeight);
 
-      // Avoid tab indicator flicker while a programmatic smooth jump is running
-      if (navLockRef.current) return;
+    const positions = NAV_ITEMS.map((item) => {
+      const el = document.getElementById(item.id);
+      if (!el) return null;
+      return { id: item.id, top: el.getBoundingClientRect().top + currentY };
+    }).filter((entry): entry is { id: string; top: number } => entry !== null);
 
-      const positions = NAV_ITEMS.map((item) => {
-        const el = document.getElementById(item.id);
-        return el
-          ? { id: item.id, top: el.getBoundingClientRect().top + window.scrollY }
-          : null;
-      }).filter((entry): entry is { id: string; top: number } => entry !== null);
-
-      const nextActive = getActiveSectionId(
-        positions,
-        window.scrollY,
-        HEADER_HEIGHT,
-        window.innerHeight,
-        document.documentElement.scrollHeight,
-      );
-
-      if (nextActive) {
-        setActiveSection(nextActive);
-      }
-    };
-
-    window.addEventListener('scroll', syncScrollState, { passive: true });
-    window.addEventListener('resize', syncScrollState, { passive: true });
-    syncScrollState();
-    return () => {
-      window.removeEventListener('scroll', syncScrollState);
-      window.removeEventListener('resize', syncScrollState);
-    };
+    scrollMetricsRef.current = { scrollable, contentHeight, positions };
   }, []);
 
-  // Cancel any in-flight programmatic scroll on unmount
+  // Zero-re-render scroll handler: updates progress bar via DOM ref & only calls setActiveSection on change
+  const updateScrollUI = useCallback((forcedY?: number) => {
+    const currentY =
+      forcedY !== undefined
+        ? forcedY
+        : smootherRef.current
+          ? smootherRef.current.scrollTop()
+          : window.scrollY;
+    const { scrollable, contentHeight, positions } = scrollMetricsRef.current;
+    const progress = scrollable > 0 ? Math.min(1, Math.max(0, currentY / scrollable)) : 0;
+
+    if (progressBarRef.current) {
+      progressBarRef.current.style.transform = `scaleX(${progress})`;
+    }
+
+    if (navLockRef.current || positions.length === 0) return;
+
+    const nextActive = getActiveSectionId(
+      positions,
+      currentY,
+      HEADER_HEIGHT,
+      window.innerHeight,
+      contentHeight,
+    );
+
+    if (nextActive && nextActive !== activeSectionRef.current) {
+      activeSectionRef.current = nextActive;
+      setActiveSection(nextActive);
+    }
+  }, []);
+
+  const syncScrollRef = useRef<(y?: number) => void>(() => {});
+  useEffect(() => {
+    syncScrollRef.current = updateScrollUI;
+  }, [updateScrollUI]);
+
+  // GSAP ScrollSmoother ("smooth like butter" scrolling from gsap.com/scroll/)
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced || !wrapperRef.current || !contentRef.current) {
+      setSmootherReady(true);
+      measureScrollLayout();
+      updateScrollUI();
+      const onScroll = () => syncScrollRef.current();
+      const onResize = () => {
+        measureScrollLayout();
+        syncScrollRef.current();
+      };
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onResize, { passive: true });
+      return () => {
+        window.removeEventListener('scroll', onScroll);
+        window.removeEventListener('resize', onResize);
+      };
+    }
+
+    const ctx = gsap.context(() => {
+      smootherRef.current = ScrollSmoother.create({
+        wrapper: wrapperRef.current!,
+        content: contentRef.current!,
+        smooth: 1.0,
+        effects: true,
+        smoothTouch: 0.1,
+        onUpdate: (self) => {
+          syncScrollRef.current(self.scrollTop());
+        },
+      });
+
+      gsap.from('.hero-enter', {
+        y: 20,
+        opacity: 0,
+        duration: 0.8,
+        ease: 'power3.out',
+        stagger: 0.08,
+        force3D: true,
+        clearProps: 'transform,opacity',
+      });
+
+      // Animate Y motion only (never leave sections trapped at opacity: 0 on fast jumps)
+      gsap.utils.toArray<HTMLElement>('.reveal-scene').forEach((el) => {
+        gsap.from(el, {
+          y: 22,
+          duration: 0.68,
+          ease: 'power3.out',
+          force3D: true,
+          clearProps: 'transform',
+          scrollTrigger: {
+            trigger: el,
+            start: 'top 92%',
+            once: true,
+          },
+        });
+      });
+    }, wrapperRef);
+
+    const onRefresh = () => {
+      measureScrollLayout();
+      syncScrollRef.current();
+    };
+    ScrollTrigger.addEventListener('refresh', onRefresh);
+
+    // Signal child pinned ScrollTriggers (KettlerShowcase) to attach AFTER ScrollSmoother owns the scroller
+    setSmootherReady(true);
+
+    return () => {
+      ScrollTrigger.removeEventListener('refresh', onRefresh);
+      smootherRef.current = null;
+      setSmootherReady(false);
+      ctx.revert();
+    };
+  }, [measureScrollLayout, updateScrollUI]);
+
+  // Refresh ScrollTrigger measurements once smoother + pinned showcase mount and after filter updates
+  useEffect(() => {
+    if (!smootherReady) return;
+    const rafId = window.requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+      measureScrollLayout();
+      syncScrollRef.current();
+    });
+    const timerId = window.setTimeout(() => {
+      ScrollTrigger.refresh();
+      measureScrollLayout();
+      syncScrollRef.current();
+    }, 220);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(timerId);
+    };
+  }, [smootherReady, filter, measureScrollLayout]);
+
   useEffect(() => {
     return () => {
       activeScrollRef.current?.cancel();
     };
   }, []);
 
-  // Smooth bidirectional jump handler (down OR up)
+  const scrollToY = useCallback((y: number) => {
+    if (smootherRef.current) {
+      smootherRef.current.scrollTo(y, true);
+    } else {
+      activeScrollRef.current?.cancel();
+      activeScrollRef.current = smoothScrollToY(y);
+    }
+  }, []);
+
   const navigateTo = useCallback((id: string) => {
     activeScrollRef.current?.cancel();
 
     if (id === 'top') {
       navLockRef.current = 'showcase';
+      activeSectionRef.current = 'showcase';
       setActiveSection('showcase');
-      activeScrollRef.current = smoothScrollToY(0, {
+      if (smootherRef.current) {
+        smootherRef.current.scrollTo(0, true);
+        window.setTimeout(() => {
+          navLockRef.current = null;
+        }, 700);
+      } else {
+        activeScrollRef.current = smoothScrollToY(0, {
+          onDone: () => {
+            navLockRef.current = null;
+          },
+          onCancel: () => {
+            navLockRef.current = null;
+          },
+        });
+      }
+      return;
+    }
+
+    const target = document.getElementById(id);
+    if (!target) return;
+
+    const currentY = smootherRef.current ? smootherRef.current.scrollTop() : window.scrollY;
+    const rawOffset = smootherRef.current
+      ? smootherRef.current.offset(target, 'top top')
+      : target.getBoundingClientRect().top + currentY;
+    const targetY = Math.max(0, rawOffset - (id === 'showcase' ? 0 : HEADER_HEIGHT));
+
+    navLockRef.current = id;
+    activeSectionRef.current = id;
+    setActiveSection(id);
+
+    if (smootherRef.current) {
+      smootherRef.current.scrollTo(targetY, true);
+      window.setTimeout(() => {
+        navLockRef.current = null;
+      }, 750);
+    } else {
+      activeScrollRef.current = smoothScrollToY(targetY, {
         onDone: () => {
           navLockRef.current = null;
         },
@@ -135,28 +291,7 @@ export default function App() {
           navLockRef.current = null;
         },
       });
-      return;
     }
-
-    const target = document.getElementById(id);
-    if (!target) return;
-
-    const targetY = Math.max(
-      0,
-      target.getBoundingClientRect().top + window.scrollY - HEADER_HEIGHT,
-    );
-
-    navLockRef.current = id;
-    setActiveSection(id);
-
-    activeScrollRef.current = smoothScrollToY(targetY, {
-      onDone: () => {
-        navLockRef.current = null;
-      },
-      onCancel: () => {
-        navLockRef.current = null;
-      },
-    });
   }, []);
 
   const scrollToContact = useCallback(
@@ -169,590 +304,385 @@ export default function App() {
     [navigateTo],
   );
 
-  // Subtle compositor-only entrance reveals
-  useEffect(() => {
-    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReduced || !rootRef.current) return;
-
-    const ctx = gsap.context(() => {
-      gsap.from('.hero-enter', {
-        y: 20,
-        duration: 0.72,
-        ease: 'power3.out',
-        stagger: 0.08,
-        clearProps: 'transform',
-      });
-
-      gsap.utils.toArray<HTMLElement>('.reveal-item').forEach((el) => {
-        gsap.from(el, {
-          y: 22,
-          duration: 0.68,
-          ease: 'power3.out',
-          clearProps: 'transform',
-          scrollTrigger: {
-            trigger: el,
-            start: 'top 90%',
-            once: true,
-          },
-        });
-      });
-    }, rootRef);
-
-    return () => ctx.revert();
-  }, []);
-
   const handleSelectAdjacentProject = useCallback(
     (direction: 'prev' | 'next') => {
       if (!selectedProjectId) return;
-      const idx = PROJECTS.findIndex((p) => p.id === selectedProjectId);
+      const idx = ORDERED_PROJECTS.findIndex((p) => p.id === selectedProjectId);
       if (idx === -1) return;
       const nextIdx =
         direction === 'next'
-          ? (idx + 1) % PROJECTS.length
-          : (idx - 1 + PROJECTS.length) % PROJECTS.length;
-      setSelectedProjectId(PROJECTS[nextIdx].id);
+          ? (idx + 1) % ORDERED_PROJECTS.length
+          : (idx - 1 + ORDERED_PROJECTS.length) % ORDERED_PROJECTS.length;
+      setSelectedProjectId(ORDERED_PROJECTS[nextIdx].id);
     },
     [selectedProjectId],
   );
 
-  const kettlerProject = PROJECTS.find((p) => p.id === 'kettler-acoustics') ?? PROJECTS[0];
+  const kettlerProject = ORDERED_PROJECTS.find((p) => p.id === 'kettler-acoustics') ?? ORDERED_PROJECTS[0];
 
   return (
-    <div ref={rootRef} id="top" className="min-h-screen bg-[var(--obsidian)] text-[var(--obsidian-ink)]">
+    <div id="top" className="min-h-screen bg-[var(--obsidian)] text-[var(--obsidian-ink)]">
+      {/* Fixed UI stays strictly outside #smooth-wrapper for ScrollSmoother compatibility */}
       <Navbar
         activeSection={activeSection}
-        scrollProgress={scrollProgress}
+        progressBarRef={progressBarRef}
         onNavigate={navigateTo}
         onRequestMockup={() => scrollToContact()}
       />
 
-      <main>
-        {/* 1. Dark Obsidian Editorial Hero (JAB.DEV typography + pill buttons + real layered Kettler stack) */}
-        <section className="relative bg-[var(--obsidian)] text-[var(--obsidian-ink)] border-b border-[var(--obsidian-rule)]">
-          <div className="mx-auto max-w-[1320px] px-5 pt-24 pb-16 sm:px-8 sm:pt-28 lg:px-12 lg:pt-32 lg:pb-24">
-            <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
-              {/* Left statement column */}
-              <div className="lg:col-span-6">
-                <p className="hero-enter font-mono-spec text-xs text-[var(--signal)]">
-                  Independent web studio · Jacky Tan
-                </p>
+      <div ref={wrapperRef} id="smooth-wrapper">
+        <div ref={contentRef} id="smooth-content">
+          <main>
+            {/* SCENE 01 — Full-bleed atmospheric emerald cloud hero with calmed ScrollSmoother parallax */}
+            <section
+              id="hero-scene"
+              className="relative flex min-h-[100svh] w-full flex-col justify-end overflow-hidden bg-[#09110c] text-[var(--obsidian-ink)]"
+            >
+              <img
+                src={HERO_CLOUD_IMAGE}
+                alt="Dramatic deep forest emerald cumulus clouds with warm diagonal sunbeams"
+                data-speed="0.90"
+                referrerPolicy="no-referrer"
+                loading="eager"
+                decoding="async"
+                className="pointer-events-none absolute -top-[8%] left-0 h-[116%] w-full object-cover object-center brightness-[0.90] contrast-[1.06] saturate-[0.76] will-change-transform"
+              />
 
-                <h1 className="hero-enter mt-5 font-display text-[clamp(2.7rem,5.4vw,4.9rem)] font-extrabold tracking-[-0.045em] leading-[0.96] text-[var(--obsidian-ink)]">
-                  REAL SITES.
+              {/* Subtle forest-obsidian editorial scrim for crisp headline legibility */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(8,12,9,0.44)_0%,rgba(8,12,9,0.16)_38%,rgba(10,14,11,0.74)_80%,rgba(14,16,14,0.94)_100%)]"
+              />
+
+              {/* Ownable coded Registration Motif intersecting the cloud plane */}
+              <div
+                data-speed="1.03"
+                className="pointer-events-none absolute inset-0 will-change-transform"
+              >
+                <RegistrationMotif
+                  variant="hero"
+                  strokeColor="rgba(242, 239, 233, 0.20)"
+                  className="h-full w-full"
+                />
+              </div>
+
+              {/* Composed viewport-scale headline overlapping directly on the cloud plane */}
+              <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5 pt-32 pb-12 sm:px-8 sm:pb-16 lg:px-12 lg:pb-20">
+                <h1 className="hero-enter font-display text-[clamp(3.3rem,10.8vw,9.4rem)] font-extrabold uppercase tracking-[-0.048em] leading-[0.88] text-[var(--obsidian-ink)]">
+                  BUILT TO
                   <br />
-                  BUILT TO{' '}
-                  <span className="font-editorial italic font-normal text-[var(--signal)]">
+                  <span className="font-editorial italic font-normal lowercase tracking-[-0.03em] text-[var(--signal)]">
                     convert
                   </span>
                   .
                 </h1>
 
-                <p className="hero-enter mt-6 max-w-[46ch] text-base sm:text-lg leading-relaxed text-[var(--obsidian-muted)]">
-                  Instead of cold-pitching a slide deck, I design a free homepage mockup for your business first—so you can judge the craft, hierarchy, and speed before spending a dollar.
-                </p>
+                <div className="hero-enter mt-8 flex flex-col gap-7 sm:mt-10 sm:flex-row sm:items-end sm:justify-between">
+                  <p className="max-w-[44ch] text-base sm:text-lg leading-relaxed text-[#e8ebf0]">
+                    I build a free homepage mockup before you spend a dollar—real sites, real code, judged on the work.
+                  </p>
 
-                <div className="hero-enter mt-9 flex flex-wrap items-center gap-3.5">
-                  <button
-                    type="button"
-                    onClick={() => navigateTo('showcase')}
-                    className="btn-jab btn-jab-light px-6 py-3.5 text-sm"
-                  >
-                    Inspect Kettler dossier
-                    <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => scrollToContact()}
-                    className="btn-jab btn-jab-outline-dark px-6 py-3.5 text-sm"
-                  >
-                    Request a free mockup
-                  </button>
-                </div>
-              </div>
-
-              {/* Right column: Interactive 3-layer fanned Kettler Acoustics live preview stack */}
-              <div className="lg:col-span-6 hero-enter">
-                <div className="space-y-4">
-                  <div className="relative pt-7 pr-0 sm:pt-10 sm:pr-8">
-                    {KETTLER_SCREENSHOTS.map((shot, idx) => {
-                      const offset =
-                        (idx - heroSheetIdx + KETTLER_SCREENSHOTS.length) %
-                        KETTLER_SCREENSHOTS.length;
-                      const isFront = offset === 0;
-
-                      const layerClass =
-                        offset === 0
-                          ? 'relative z-30 translate-x-0 translate-y-0 scale-100 opacity-100'
-                          : offset === 1
-                            ? 'hidden sm:block absolute inset-x-0 top-0 z-20 translate-x-4 -translate-y-4 scale-[0.97] opacity-75 hover:opacity-95 hover:-translate-y-5'
-                            : 'hidden sm:block absolute inset-x-0 top-0 z-10 translate-x-8 -translate-y-8 scale-[0.94] opacity-50 hover:opacity-75 hover:-translate-y-9';
-
-                      return (
-                        <button
-                          key={shot.src}
-                          type="button"
-                          onClick={() => {
-                            if (isFront) {
-                              navigateTo('showcase');
-                            } else {
-                              setHeroSheetIdx(idx);
-                            }
-                          }}
-                          aria-label={
-                            isFront
-                              ? `Explore ${shot.label} inside the Kettler Acoustics dossier`
-                              : `Bring ${shot.label} layer to front`
-                          }
-                          className={`block w-full overflow-hidden rounded-[var(--radius-stage)] border border-[#323832] bg-[var(--obsidian-surface)] text-left transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] cursor-pointer ${layerClass}`}
-                        >
-                          <div className="flex items-center justify-between gap-3 border-b border-[var(--obsidian-rule)] bg-[#141714] px-3.5 py-2 text-[11px] font-mono-spec text-[var(--obsidian-muted)]">
-                            <span className="truncate">kettler-acoustics.pages.dev</span>
-                            <span
-                              className={`whitespace-nowrap shrink-0 ${
-                                isFront ? 'text-[var(--signal)]' : ''
-                              }`}
-                            >
-                              0{idx + 1} · {shot.label}
-                            </span>
-                          </div>
-                          <ImageWithFallback
-                            src={shot.src}
-                            alt={shot.alt}
-                            fallbackTitle={shot.label}
-                            loading="eager"
-                            className="block w-full h-auto"
-                          />
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Layer cycle pills directly beneath stack */}
-                  <div
-                    role="tablist"
-                    aria-label="Preview Kettler Acoustics layers"
-                    className="flex flex-wrap items-center gap-2"
-                  >
-                    {KETTLER_SCREENSHOTS.map((shot, idx) => {
-                      const active = heroSheetIdx === idx;
-                      return (
-                        <button
-                          key={shot.src}
-                          role="tab"
-                          aria-selected={active}
-                          type="button"
-                          onClick={() => setHeroSheetIdx(idx)}
-                          className={`btn-jab px-4 py-2 text-xs ${
-                            active
-                              ? 'btn-jab-signal'
-                              : 'btn-jab-outline-dark'
-                          }`}
-                        >
-                          <span className="font-mono-spec text-[10px] opacity-80">
-                            0{idx + 1}
-                          </span>
-                          <span>{shot.label}</span>
-                        </button>
-                      );
-                    })}
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => navigateTo('showcase')}
+                      className="btn-jab btn-jab-light px-6 py-3.5 text-sm"
+                    >
+                      Explore work
+                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => scrollToContact()}
+                      className="btn-jab btn-jab-outline-dark px-6 py-3.5 text-sm"
+                    >
+                      Free mockup
+                    </button>
                   </div>
                 </div>
               </div>
-            </div>
+            </section>
 
-            {/* Crisp bottom studio index row */}
-            <dl className="mt-14 grid grid-cols-2 gap-6 border-t border-[var(--obsidian-rule)] pt-7 sm:grid-cols-4">
-              <div>
-                <dt className="font-mono-spec text-[11px] uppercase tracking-wider text-[var(--obsidian-muted)]">
-                  Flagship Launch
-                </dt>
-                <dd className="mt-1.5 font-display text-lg sm:text-xl font-bold tracking-[-0.02em]">
-                  <a
-                    href="https://kettler-acoustics.pages.dev"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="studio-link text-[var(--obsidian-ink)] hover:text-[var(--signal)] transition-colors"
-                  >
-                    Kettler Acoustics
-                  </a>
-                </dd>
-              </div>
-              <div>
-                <dt className="font-mono-spec text-[11px] uppercase tracking-wider text-[var(--obsidian-muted)]">
-                  Also Shipped
-                </dt>
-                <dd className="mt-1.5 font-display text-lg sm:text-xl font-bold tracking-[-0.02em]">
-                  <a
-                    href="https://skill-chain.pages.dev"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="studio-link text-[var(--obsidian-ink)] hover:text-[var(--signal)] transition-colors"
-                  >
-                    Skill-Chain
-                  </a>
-                </dd>
-              </div>
-              <div>
-                <dt className="font-mono-spec text-[11px] uppercase tracking-wider text-[var(--obsidian-muted)]">
-                  Free Mockup Time
-                </dt>
-                <dd className="mt-1.5 font-display text-lg sm:text-xl font-bold tracking-[-0.02em] text-[var(--obsidian-ink)] tabular-nums">
-                  48–72 hours
-                </dd>
-              </div>
-              <div>
-                <dt className="font-mono-spec text-[11px] uppercase tracking-wider text-[var(--obsidian-muted)]">
-                  Direct Contact
-                </dt>
-                <dd className="mt-1.5 font-display text-lg sm:text-xl font-bold tracking-[-0.02em]">
-                  <a
-                    href="https://instagram.com/jackytan_sw"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="studio-link text-[var(--obsidian-ink)] hover:text-[var(--signal)] transition-colors"
-                  >
-                    @jackytan_sw
-                  </a>
-                </dd>
-              </div>
-            </dl>
-          </div>
-        </section>
-
-        {/* 2. Signature Centerpiece: Kettler Acoustics Creative Architectural Dossier (Warm Mineral Stone) */}
-        <section
-          id="showcase"
-          className="scroll-mt-20 bg-[var(--canvas)] text-[var(--ink)] border-b border-[var(--rule)]"
-        >
-          <div className="mx-auto max-w-[1320px] px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
-            <div className="reveal-item grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end mb-12">
-              <div className="lg:col-span-7">
-                <p className="font-mono-spec text-xs text-[var(--accent)]">
-                  01 · Flagship Case Study · kettler-acoustics.pages.dev
-                </p>
-                <h2 className="mt-3 font-display text-3xl sm:text-5xl font-bold tracking-[-0.035em] leading-[1.04] text-[var(--ink)]">
-                  Kettler Acoustics,{' '}
-                  <span className="font-editorial italic font-normal text-[var(--accent)]">
-                    dissected
-                  </span>
-                  .
-                </h2>
-              </div>
-              <div className="lg:col-span-5 lg:text-right">
-                <p className="text-sm sm:text-base leading-relaxed text-[var(--ink-muted)] lg:ml-auto lg:max-w-md">
-                  An editorial storefront paired with a live Sabine/Eyring room calculator. Click the numbered blueprint pins, browse the filmstrip, or inspect typography at 2× magnification.
-                </p>
-              </div>
-            </div>
-
-            <div className="reveal-item">
+            {/* SCENE 02 — GSAP ScrollTrigger Pinned Crossfade Kettler Showcase (NO zoom, NO Filmstrip/Loupe) */}
+            <section
+              id="showcase"
+              className="bg-[var(--canvas)] text-[var(--ink)] border-b border-[var(--rule)]"
+            >
               <KettlerShowcase
                 screenshots={KETTLER_SCREENSHOTS}
                 variant="stage"
+                smootherReady={smootherReady}
                 onOpenStudy={() => setSelectedProjectId(kettlerProject.id)}
+                onScrollToY={scrollToY}
               />
-            </div>
-          </div>
-        </section>
+            </section>
 
-        {/* 3. Selected Work Gallery (Crisp Bone Paper — Awwwards clean rhythm) */}
-        <section
-          id="work"
-          className="scroll-mt-20 bg-[var(--surface-elevated)] text-[var(--ink)]"
-        >
-          <div className="mx-auto max-w-[1320px] px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
-            <div className="reveal-item flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <p className="font-mono-spec text-xs text-[var(--accent)]">
-                  Selected work · Shipped builds &amp; layout concepts
-                </p>
-                <h2 className="mt-2 font-display text-3xl sm:text-5xl font-bold tracking-[-0.035em] text-[var(--ink)]">
-                  Case studies &amp; prototypes
-                </h2>
-              </div>
-
-              <div
-                role="group"
-                aria-label="Filter case studies"
-                className="flex flex-wrap items-center gap-2 self-start sm:self-auto"
-              >
-                {FILTER_OPTIONS.map((option) => (
-                  <button
-                    key={option.value}
-                    type="button"
-                    onClick={() => setFilter(option.value)}
-                    className={`btn-jab px-4 py-2 text-xs ${
-                      filter === option.value
-                        ? 'btn-jab-dark'
-                        : 'btn-jab-outline-light'
-                    }`}
-                  >
-                    {option.label}
-                    <span className="font-mono-spec opacity-70">{option.count}</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[var(--ink-muted)]">
-              Real product captures for Kettler Acoustics and Skill-Chain, alongside two honest coded homepage layouts. Zero AI-generated photos or invented client work.
-            </p>
-
-            {/* Gallery Grid */}
-            <div className="mt-12 grid grid-cols-1 gap-x-8 gap-y-12 border-t border-[var(--rule)] pt-10 md:grid-cols-2">
-              {filteredProjects.map((project) => {
-                const isSkillChain = project.id === 'skill-chain';
-                const activeSkillShot =
-                  SKILL_CHAIN_SCREENSHOTS[skillTheme === 'dark' ? 0 : 1];
-
-                return (
-                  <article key={project.id} className="reveal-item group flex flex-col">
-                    <div className="relative overflow-hidden rounded-[var(--radius-stage)] border border-[var(--rule)] bg-[var(--obsidian)]">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedProjectId(project.id)}
-                        aria-label={`Open case study for ${project.title}`}
-                        className="block w-full text-left cursor-pointer"
-                      >
-                        <div className="aspect-[16/10] w-full overflow-hidden transition-transform duration-500 ease-out group-hover:scale-[1.02]">
-                          {project.conceptId ? (
-                            <ConceptArtboard id={project.conceptId} mode="thumbnail" />
-                          ) : isSkillChain ? (
-                            <ImageWithFallback
-                              src={activeSkillShot.src}
-                              alt={activeSkillShot.alt}
-                              fallbackTitle={project.title}
-                              className="h-full w-full object-cover object-top"
-                            />
-                          ) : project.screenshots?.[0] ? (
-                            <ImageWithFallback
-                              src={project.screenshots[0].src}
-                              alt={project.screenshots[0].alt}
-                              fallbackTitle={project.title}
-                              className="h-full w-full object-cover object-top"
-                            />
-                          ) : null}
-                        </div>
-                      </button>
-                    </div>
-
-                    <div className="mt-4 flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-2 text-xs text-[var(--ink-muted)] truncate">
-                        <span className="font-mono-spec font-medium text-[var(--accent)]">
-                          {project.index}
-                        </span>
-                        <span aria-hidden="true">/</span>
-                        <span>{project.kindLabel}</span>
-                        <span aria-hidden="true" className="hidden sm:inline">·</span>
-                        <span className="hidden sm:inline truncate">{project.discipline}</span>
-                      </div>
-
-                      {isSkillChain && (
-                        <div
-                          className="flex items-center gap-1 rounded-full border border-[var(--rule)] bg-[var(--canvas)] p-0.5 shrink-0"
-                          role="group"
-                          aria-label="Toggle Skill-Chain theme capture"
-                        >
-                          <button
-                            type="button"
-                            onClick={() => setSkillTheme('dark')}
-                            aria-label="Show Skill-Chain dark mode screen"
-                            aria-pressed={skillTheme === 'dark'}
-                            className={`btn-jab px-2.5 py-1 text-[11px] ${
-                              skillTheme === 'dark'
-                                ? 'btn-jab-dark'
-                                : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                            }`}
-                          >
-                            <Moon className="h-3 w-3" aria-hidden="true" />
-                            Dark
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setSkillTheme('light')}
-                            aria-label="Show Skill-Chain light mode onboarding screen"
-                            aria-pressed={skillTheme === 'light'}
-                            className={`btn-jab px-2.5 py-1 text-[11px] ${
-                              skillTheme === 'light'
-                                ? 'btn-jab-dark'
-                                : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                            }`}
-                          >
-                            <Sun className="h-3 w-3" aria-hidden="true" />
-                            Light
-                          </button>
-                        </div>
-                      )}
-                    </div>
-
-                    <h3 className="mt-2 font-display text-2xl sm:text-[26px] font-bold tracking-[-0.025em] text-[var(--ink)]">
-                      <button
-                        type="button"
-                        onClick={() => setSelectedProjectId(project.id)}
-                        className="text-left hover:text-[var(--accent)] transition-colors cursor-pointer"
-                      >
-                        {project.title}
-                      </button>
-                    </h3>
-
-                    <p className="mt-2 flex-1 text-sm leading-relaxed text-[var(--ink-muted)]">
-                      {project.summary}
-                    </p>
-
-                    <div className="mt-5 flex items-center justify-between gap-3 border-t border-[var(--rule)] pt-4 text-xs">
-                      {project.liveUrl ? (
-                        <a
-                          href={project.liveUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-mono-spec text-[var(--ink-muted)] hover:text-[var(--ink)] transition-colors truncate"
-                        >
-                          {project.liveUrl.replace(/^https?:\/\//, '')}
-                        </a>
-                      ) : (
-                        <span className="font-mono-spec text-[var(--ink-muted)] truncate">
-                          {project.mockupFocus || project.deliverables[0]}
-                        </span>
-                      )}
-                      <button
-                        type="button"
-                        onClick={() => setSelectedProjectId(project.id)}
-                        className="studio-link font-semibold text-[var(--ink)] cursor-pointer whitespace-nowrap shrink-0"
-                      >
-                        {project.conceptId ? 'Inspect layout' : 'View study'}
-                        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* Quiet architectural marquee divider */}
-        <div
-          aria-hidden="true"
-          className="overflow-hidden border-y border-[var(--rule)] bg-[var(--canvas)] py-3.5"
-        >
-          <div className="marquee-track">
-            {[...MARQUEE_PHRASES, ...MARQUEE_PHRASES, ...MARQUEE_PHRASES, ...MARQUEE_PHRASES].map(
-              (phrase, idx) => (
-                <span
-                  key={`${phrase}-${idx}`}
-                  className="mx-6 font-display text-xs font-semibold uppercase tracking-[0.14em] text-[var(--ink-muted)] whitespace-nowrap"
-                >
-                  {phrase}
-                  <span className="ml-12 text-[var(--accent)]">·</span>
-                </span>
-              ),
-            )}
-          </div>
-        </div>
-
-        {/* 4. Dark Obsidian Before/After Lab */}
-        <section
-          id="compare"
-          className="scroll-mt-20 bg-[var(--obsidian)] text-[var(--obsidian-ink)]"
-        >
-          <div className="mx-auto max-w-[1320px] px-5 py-24 sm:px-8 lg:px-12 lg:py-32">
-            <div className="reveal-item grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end mb-12">
-              <div className="lg:col-span-7">
-                <p className="font-mono-spec text-xs text-[var(--signal)]">
-                  What a free mockup actually fixes
-                </p>
-                <h2 className="mt-3 font-display text-3xl sm:text-5xl font-bold tracking-[-0.035em] leading-[1.04] text-[var(--obsidian-ink)]">
-                  Prove the lift{' '}
-                  <span className="font-editorial italic font-normal text-[var(--signal)]">
-                    before
-                  </span>{' '}
-                  asking for a budget.
-                </h2>
-              </div>
-              <div className="lg:col-span-5 lg:text-right">
-                <p className="text-sm sm:text-base leading-relaxed text-[var(--obsidian-muted)] lg:ml-auto lg:max-w-sm">
-                  Switch industries to drag between a cluttered typical website and a sharp homepage redesign.
-                </p>
-              </div>
-            </div>
-
-            <div className="reveal-item">
-              <MockupComparator onRequestMockup={(ind) => scrollToContact(ind)} />
-            </div>
-          </div>
-        </section>
-
-        {/* 5. Editorial Process Index (Warm Mineral Stone) */}
-        <section
-          id="process"
-          className="scroll-mt-20 bg-[var(--canvas)] text-[var(--ink)]"
-        >
-          <div className="mx-auto max-w-[1320px] px-5 py-24 sm:px-8 lg:px-12 lg:py-32">
-            <div className="grid grid-cols-1 gap-14 lg:grid-cols-12">
-              <div className="lg:col-span-4 reveal-item">
-                <p className="font-mono-spec text-xs text-[var(--accent)]">How it works</p>
-                <h2 className="mt-3 font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] leading-[1.08] text-[var(--ink)]">
-                  Simple, low-risk path from link to launch.
-                </h2>
-                <p className="mt-5 text-sm sm:text-base leading-relaxed text-[var(--ink-muted)]">
-                  I&apos;m Jacky Tan—you work directly with the person sketching your mockup and shipping the clean production code. No account managers or bloated retainers.
-                </p>
-                <p className="mt-4 text-sm leading-relaxed text-[var(--ink-muted)]">
-                  Live builds:{' '}
-                  <a
-                    href="https://kettler-acoustics.pages.dev"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-[var(--ink)] underline underline-offset-4 hover:text-[var(--accent)] transition-colors"
-                  >
-                    kettler-acoustics.pages.dev
-                  </a>{' '}
-                  and{' '}
-                  <a
-                    href="https://skill-chain.pages.dev"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-semibold text-[var(--ink)] underline underline-offset-4 hover:text-[var(--accent)] transition-colors"
-                  >
-                    skill-chain.pages.dev
-                  </a>
-                  .
-                </p>
-              </div>
-
-              <div className="lg:col-span-7 lg:col-start-6 divide-y divide-[var(--rule)] border-y border-[var(--rule)]">
-                {PROCESS_STEPS.map((step) => (
-                  <div
-                    key={step.number}
-                    className="reveal-item grid grid-cols-1 gap-3 py-8 sm:grid-cols-12 sm:items-baseline"
-                  >
-                    <span className="font-mono-spec text-xs font-medium text-[var(--accent)] sm:col-span-2">
-                      {step.number}.
+            {/* SCENE 03 — Asymmetric Spatial Work Exhibition (Skill-Chain FIRST, zero back-to-back duplicate) */}
+            <section
+              id="work"
+              className="scroll-mt-20 bg-[var(--surface-elevated)] text-[var(--ink)] overflow-x-clip"
+            >
+              <div className="mx-auto max-w-[1440px] px-5 py-24 sm:px-8 lg:px-12 lg:py-32">
+                <div className="reveal-scene flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between pb-14 border-b border-[var(--rule)]">
+                  <h2 className="font-display text-4xl sm:text-6xl font-extrabold tracking-[-0.04em] leading-[0.96] text-[var(--ink)]">
+                    Selected{' '}
+                    <span className="font-editorial italic font-normal text-[var(--accent)]">
+                      work
                     </span>
-                    <div className="sm:col-span-7">
-                      <h3 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.02em] text-[var(--ink)]">
+                  </h2>
+
+                  <div
+                    role="group"
+                    aria-label="Filter case studies"
+                    className="flex flex-wrap items-center gap-2 self-start sm:self-auto"
+                  >
+                    {FILTER_OPTIONS.map((option) => (
+                      <button
+                        key={option.value}
+                        type="button"
+                        onClick={() => setFilter(option.value)}
+                        className={`btn-jab px-4 py-2 text-xs ${
+                          filter === option.value
+                            ? 'btn-jab-dark'
+                            : 'btn-jab-outline-light'
+                        }`}
+                      >
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mt-16 space-y-24 lg:space-y-32">
+                  {filteredProjects.map((project, idx) => {
+                    const isSkillChain = project.id === 'skill-chain';
+                    const flip = idx % 2 === 1;
+                    const activeSkillShot =
+                      SKILL_CHAIN_SCREENSHOTS[skillTheme === 'dark' ? 0 : 1];
+                    const displayIdx = String(idx + 1).padStart(2, '0');
+
+                    return (
+                      <article
+                        key={project.id}
+                        className="reveal-scene relative grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-center lg:gap-0"
+                      >
+                        <div
+                          className={`relative lg:row-start-1 lg:col-span-9 ${
+                            flip ? 'lg:col-start-4' : 'lg:col-start-1'
+                          }`}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => setSelectedProjectId(project.id)}
+                            aria-label={`Open case study for ${project.title}`}
+                            className="group relative block w-full overflow-hidden rounded-[var(--radius-stage)] bg-[var(--obsidian)] text-left shadow-[0_28px_72px_-30px_rgba(14,16,14,0.38)] cursor-pointer"
+                          >
+                            <div className="aspect-[16/10] w-full overflow-hidden">
+                              {project.conceptId ? (
+                                <ConceptArtboard id={project.conceptId} mode="thumbnail" />
+                              ) : isSkillChain ? (
+                                <ImageWithFallback
+                                  src={activeSkillShot.src}
+                                  alt={activeSkillShot.alt}
+                                  fallbackTitle={project.title}
+                                  className="h-full w-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02]"
+                                />
+                              ) : project.screenshots?.[0] ? (
+                                <ImageWithFallback
+                                  src={project.screenshots[0].src}
+                                  alt={project.screenshots[0].alt}
+                                  fallbackTitle={project.title}
+                                  className="h-full w-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.02]"
+                                />
+                              ) : null}
+                            </div>
+
+                            <RegistrationMotif
+                              variant="corner"
+                              strokeColor="rgba(242,239,233,0.45)"
+                              className="absolute top-3 left-3 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                            />
+                            <RegistrationMotif
+                              variant="corner"
+                              strokeColor="rgba(242,239,233,0.45)"
+                              className="absolute bottom-3 right-3 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+                            />
+                          </button>
+                        </div>
+
+                        <div
+                          className={`relative z-10 lg:row-start-1 lg:col-span-4 ${
+                            flip ? 'lg:col-start-1' : 'lg:col-start-9'
+                          }`}
+                        >
+                          <div className="rounded-[var(--radius-stage)] bg-[var(--surface-elevated)] lg:p-7 lg:shadow-[0_22px_50px_-24px_rgba(14,16,14,0.22)] lg:border lg:border-[var(--rule)]/70">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                              <span className="font-mono-spec text-xs text-[var(--accent)]">
+                                {displayIdx} · {project.kindLabel}
+                              </span>
+
+                              {isSkillChain && (
+                                <div
+                                  role="group"
+                                  aria-label="Toggle Skill-Chain theme capture"
+                                  className="flex items-center gap-1 rounded-full bg-[var(--canvas)] p-0.5"
+                                >
+                                  <button
+                                    type="button"
+                                    onClick={() => setSkillTheme('dark')}
+                                    aria-label="Show Skill-Chain dark mode screen"
+                                    aria-pressed={skillTheme === 'dark'}
+                                    className={`btn-jab px-2.5 py-1 text-[11px] ${
+                                      skillTheme === 'dark'
+                                        ? 'btn-jab-dark'
+                                        : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                                    }`}
+                                  >
+                                    <Moon className="h-3 w-3" aria-hidden="true" />
+                                    Dark
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setSkillTheme('light')}
+                                    aria-label="Show Skill-Chain light mode onboarding screen"
+                                    aria-pressed={skillTheme === 'light'}
+                                    className={`btn-jab px-2.5 py-1 text-[11px] ${
+                                      skillTheme === 'light'
+                                        ? 'btn-jab-dark'
+                                        : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                                    }`}
+                                  >
+                                    <Sun className="h-3 w-3" aria-hidden="true" />
+                                    Light
+                                  </button>
+                                </div>
+                              )}
+                            </div>
+
+                            <h3 className="mt-3 font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] leading-[1.02] text-[var(--ink)]">
+                              <button
+                                type="button"
+                                onClick={() => setSelectedProjectId(project.id)}
+                                className="text-left hover:text-[var(--accent)] transition-colors cursor-pointer"
+                              >
+                                {project.title}
+                              </button>
+                            </h3>
+
+                            <p className="mt-4 text-sm sm:text-base leading-relaxed text-[var(--ink-muted)]">
+                              {project.summary}
+                            </p>
+
+                            <div className="mt-6 flex flex-wrap items-center gap-4">
+                              <button
+                                type="button"
+                                onClick={() => setSelectedProjectId(project.id)}
+                                className="btn-jab btn-jab-dark px-5 py-2.5 text-xs"
+                              >
+                                {project.conceptId ? 'Inspect layout' : 'Open study'}
+                                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                              </button>
+
+                              {project.liveUrl && (
+                                <a
+                                  href={project.liveUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="studio-link text-xs font-semibold text-[var(--ink)] hover:text-[var(--accent)] transition-colors"
+                                >
+                                  {project.liveUrl.replace(/^https?:\/\//, '')}
+                                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                                </a>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </div>
+            </section>
+
+            {/* SCENE 04 — Full-Bleed Obsidian Before/After Stage */}
+            <section
+              id="compare"
+              className="scroll-mt-20 bg-[var(--obsidian)] text-[var(--obsidian-ink)]"
+            >
+              <div className="mx-auto max-w-[1440px] px-5 py-24 sm:px-8 lg:px-12 lg:py-32">
+                <div className="reveal-scene mb-12 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                  <h2 className="font-display text-4xl sm:text-6xl font-bold tracking-[-0.04em] leading-[0.98] text-[var(--obsidian-ink)]">
+                    See the{' '}
+                    <span className="font-editorial italic font-normal text-[var(--signal)]">
+                      lift
+                    </span>{' '}
+                    first.
+                  </h2>
+                  <p className="max-w-[38ch] text-sm sm:text-base text-[var(--obsidian-muted)]">
+                    Slide between a cluttered legacy site and the kind of homepage I build before asking for a budget.
+                  </p>
+                </div>
+
+                <div className="reveal-scene">
+                  <MockupComparator onRequestMockup={(ind) => scrollToContact(ind)} />
+                </div>
+              </div>
+            </section>
+
+            {/* SCENE 05 — Horizontal Stepped Process Timeline */}
+            <section
+              id="process"
+              className="scroll-mt-20 bg-[var(--canvas)] text-[var(--ink)]"
+            >
+              <div className="mx-auto max-w-[1440px] px-5 py-24 sm:px-8 lg:px-12 lg:py-32">
+                <div className="reveal-scene flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                  <h2 className="font-display text-4xl sm:text-5xl font-bold tracking-[-0.035em] leading-[1.02] text-[var(--ink)]">
+                    From link to{' '}
+                    <span className="font-editorial italic font-normal text-[var(--accent)]">
+                      launch
+                    </span>
+                    .
+                  </h2>
+                  <p className="max-w-[44ch] text-sm sm:text-base text-[var(--ink-muted)]">
+                    You work directly with Jacky Tan—no account managers, no vague retainers.
+                  </p>
+                </div>
+
+                <div className="mt-16 grid grid-cols-1 gap-10 border-t border-[var(--rule)] pt-10 md:grid-cols-2 lg:grid-cols-4">
+                  {PROCESS_STEPS.map((step) => (
+                    <div key={step.number} className="reveal-scene flex flex-col">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-display text-5xl sm:text-6xl font-extrabold tracking-[-0.04em] text-[var(--ink)] tabular-nums">
+                          {step.number}
+                        </span>
+                        <RegistrationMotif
+                          variant="corner"
+                          strokeColor="rgba(17,19,17,0.22)"
+                          accentColor="var(--accent)"
+                        />
+                      </div>
+                      <h3 className="mt-5 font-display text-xl font-bold tracking-[-0.02em] text-[var(--ink)]">
                         {step.title}
                       </h3>
-                      <p className="mt-2 text-sm sm:text-base leading-relaxed text-[var(--ink-muted)]">
+                      <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-muted)]">
                         {step.description}
                       </p>
+                      <span className="mt-auto pt-5 text-xs font-semibold text-[var(--accent)]">
+                        {step.duration}
+                      </span>
                     </div>
-                    <span className="font-mono-spec text-xs text-[var(--ink-muted)] sm:col-span-3 sm:text-right">
-                      {step.duration}
-                    </span>
-                  </div>
-                ))}
+                  ))}
+                </div>
               </div>
-            </div>
-          </div>
-        </section>
+            </section>
 
-        {/* 6. Contact & Free Mockup Form */}
-        <ContactSection prefilledGoal={prefilledGoal} />
-      </main>
+            {/* SCENE 06 — Closing Direct Contact Stage */}
+            <ContactSection prefilledGoal={prefilledGoal} />
+          </main>
 
-      <Footer onNavigate={navigateTo} />
+          <Footer onNavigate={navigateTo} />
+        </div>
+      </div>
 
       <CaseStudyModal
         project={selectedProject}

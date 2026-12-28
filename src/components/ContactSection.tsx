@@ -73,10 +73,7 @@ export function ContactSection({ prefilledGoal = '' }: ContactSectionProps) {
         <div className="grid grid-cols-1 gap-16 lg:grid-cols-12">
           {/* Left column */}
           <div className="lg:col-span-5">
-            <p className="font-mono-spec text-xs text-[var(--accent)]">
-              Direct inquiries · Free mockup slots
-            </p>
-            <h2 className="mt-3 font-display text-3xl sm:text-5xl font-bold tracking-[-0.035em] leading-[1.06] text-[var(--ink)]">
+            <h2 className="font-display text-4xl sm:text-5xl font-bold tracking-[-0.035em] leading-[1.03] text-[var(--ink)]">
               Send your link. Get a{' '}
               <span className="font-editorial italic font-normal text-[var(--accent)]">
                 sharper
@@ -202,7 +199,7 @@ export function ContactSection({ prefilledGoal = '' }: ContactSectionProps) {
                 <div>
                   <label
                     htmlFor="inquiry-name"
-                    className="block font-mono-spec text-xs text-[var(--ink)]"
+                    className="block text-xs font-semibold text-[var(--ink)]"
                   >
                     Your name
                   </label>
@@ -233,7 +230,7 @@ export function ContactSection({ prefilledGoal = '' }: ContactSectionProps) {
                 <div>
                   <label
                     htmlFor="inquiry-email"
-                    className="block font-mono-spec text-xs text-[var(--ink)]"
+                    className="block text-xs font-semibold text-[var(--ink)]"
                   >
                     Email address
                   </label>
@@ -264,7 +261,7 @@ export function ContactSection({ prefilledGoal = '' }: ContactSectionProps) {
                 <div>
                   <label
                     htmlFor="inquiry-site"
-                    className="block font-mono-spec text-xs text-[var(--ink)]"
+                    className="block text-xs font-semibold text-[var(--ink)]"
                   >
                     Current website or Instagram handle
                   </label>
@@ -296,7 +293,7 @@ export function ContactSection({ prefilledGoal = '' }: ContactSectionProps) {
                 <div>
                   <label
                     htmlFor="inquiry-goal"
-                    className="block font-mono-spec text-xs text-[var(--ink)]"
+                    className="block text-xs font-semibold text-[var(--ink)]"
                   >
                     What should the new site do better?
                   </label>

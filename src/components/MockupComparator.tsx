@@ -217,7 +217,7 @@ export function MockupComparator({ onRequestMockup }: MockupComparatorProps) {
               </div>
             </div>
 
-            <div className="hidden sm:flex sm:col-span-5 h-full max-h-[240px] flex-col justify-between rounded-[var(--radius-control)] bg-[var(--canvas)] p-5 border border-[var(--rule)]">
+            <div className="hidden sm:flex sm:col-span-5 h-full max-h-[240px] flex-col justify-between rounded-[var(--radius-stage)] bg-[var(--canvas)] p-5 border border-[var(--rule)]">
               <div className="flex justify-between text-xs font-mono-spec text-[var(--ink-muted)]">
                 <span>{preset.cardTopLeft}</span>
                 <span>{preset.cardTopRight}</span>
@@ -252,7 +252,7 @@ export function MockupComparator({ onRequestMockup }: MockupComparatorProps) {
               <span className="uppercase tracking-widest truncate pl-4">{preset.beforeNav}</span>
             </div>
 
-            <div className="mt-8 rounded-[var(--radius-control)] border border-[#3a403a] bg-[#141614] p-5 text-center w-full max-w-sm">
+            <div className="mt-8 rounded-[var(--radius-stage)] border border-[#3a403a] bg-[#141614] p-5 text-center w-full max-w-sm">
               <p className="text-xs text-[#959b94]">{preset.beforePopupLabel}</p>
               <p className="mt-2 font-display text-lg font-semibold text-[#eceee9]">
                 {preset.beforePopupTitle}
@@ -311,45 +311,19 @@ export function MockupComparator({ onRequestMockup }: MockupComparatorProps) {
         />
       </div>
 
-      {/* 3 crisp studio breakdown notes */}
-      <div className="mt-8 grid grid-cols-1 gap-6 border-t border-[var(--obsidian-rule)] pt-8 md:grid-cols-3">
-        <div>
-          <span className="font-mono-spec text-xs text-[var(--signal)]">01</span>
-          <h4 className="mt-1.5 font-display text-lg font-bold tracking-[-0.02em] text-[var(--obsidian-ink)]">
-            Clear offer in 3 seconds
-          </h4>
-          <p className="mt-2 text-sm leading-relaxed text-[var(--obsidian-muted)]">
-            Replaces generic welcome fluff with what you build, who it helps, and the exact next step.
-          </p>
-        </div>
-        <div>
-          <span className="font-mono-spec text-xs text-[var(--signal)]">02</span>
-          <h4 className="mt-1.5 font-display text-lg font-bold tracking-[-0.02em] text-[var(--obsidian-ink)]">
-            One decisive primary action
-          </h4>
-          <p className="mt-2 text-sm leading-relaxed text-[var(--obsidian-muted)]">
-            Clears away competing nav links and popups so mobile visitors reach booking or product tools cleanly.
-          </p>
-        </div>
-        <div className="flex flex-col justify-between gap-4">
-          <div>
-            <span className="font-mono-spec text-xs text-[var(--signal)]">03</span>
-            <h4 className="mt-1.5 font-display text-lg font-bold tracking-[-0.02em] text-[var(--obsidian-ink)]">
-              Unmistakably human craft
-            </h4>
-            <p className="mt-2 text-sm leading-relaxed text-[var(--obsidian-muted)]">
-              Real typography, balanced stone-and-ink contrast, and smooth motion instead of recycled AI templates.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => onRequestMockup(preset.label)}
-            className="studio-link self-start text-sm font-semibold text-[var(--signal)] cursor-pointer"
-          >
-            Request a free {preset.label.toLowerCase()} mockup
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </button>
-        </div>
+      {/* Single quiet action link beneath the comparator stage */}
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+        <p className="text-sm text-[var(--obsidian-muted)]">
+          Drag across the divider to compare a cluttered legacy layout against a focused first draft.
+        </p>
+        <button
+          type="button"
+          onClick={() => onRequestMockup(preset.label)}
+          className="studio-link text-sm font-semibold text-[var(--signal)] cursor-pointer"
+        >
+          Request a free {preset.label.toLowerCase()} mockup
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </button>
       </div>
     </div>
   );

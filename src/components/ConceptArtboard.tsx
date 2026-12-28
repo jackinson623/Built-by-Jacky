@@ -91,7 +91,7 @@ export function ConceptArtboard({
           )}
 
           <div
-            className={`grid gap-px rounded-[var(--radius-control)] overflow-hidden bg-[#2a2f2a] border border-[#2a2f2a] ${
+            className={`grid gap-px rounded-[var(--radius-stage)] overflow-hidden bg-[#2a2f2a] border border-[#2a2f2a] ${
               isMobile ? 'grid-cols-1' : 'grid-cols-3'
             }`}
           >

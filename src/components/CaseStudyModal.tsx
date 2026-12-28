@@ -274,7 +274,7 @@ export function CaseStudyModal({
 
               <div className="flex justify-center rounded-[var(--radius-stage)] border border-[var(--rule)] bg-[var(--surface)] p-4 sm:p-6">
                 <div
-                  className={`overflow-hidden rounded-[var(--radius-control)] transition-all duration-300 ${
+                  className={`overflow-hidden rounded-[var(--radius-stage)] transition-all duration-300 ${
                     conceptViewport === 'mobile'
                       ? 'w-full max-w-[360px] min-h-[420px]'
                       : 'w-full min-h-[420px]'

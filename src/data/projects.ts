@@ -51,7 +51,7 @@ export const KETTLER_SCREENSHOTS: ProjectScreenshot[] = [
     alt: 'Kettler Acoustics core lineup page displaying Broadband Wall Absorber, QRD-7 Solid Oak Diffuser, and Chamfered Corner Trap with pricing and category filters.',
   },
   {
-    src: '/assets/aistudio/image_7629be60.png',
+    src: '/assets/aistudio/image_2fa8d493.png',
     label: 'Room Decay Calculator',
     caption:
       'Interactive Sabine/Eyring planning tool modeling room dimensions across six octave bands—showing untreated decay (0.81s) drop to treated target (0.39s).',
@@ -115,7 +115,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
       },
     ],
     outcomeNote:
-      'Built and deployed at kettler-acoustics.pages.dev. Switch between Anatomy, Filmstrip, and 2× Loupe above to inspect all three real captures in detail.',
+      'Built and deployed at kettler-acoustics.pages.dev. Scroll through the showcase above or click any numbered pin to inspect the design decisions.',
   },
   {
     id: 'skill-chain',
