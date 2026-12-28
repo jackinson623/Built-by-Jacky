@@ -4,24 +4,55 @@ export interface SectionPosition {
 }
 
 /**
- * Computes a calm, distance-scaled scroll duration in milliseconds.
- * Short hops stay snappy; long bidirectional jumps feel composed without dragging.
+ * Computes a composed, distance-scaled scroll duration in milliseconds.
+ * Gives every jump enough breathing room for a gentle ease-in and long, silky stop.
  */
 export function computeScrollDurationMs(distancePx: number): number {
   const absDistance = Math.abs(distancePx);
   if (absDistance < 2) return 0;
-  const scaled = 380 + absDistance * 0.24;
-  return Math.round(Math.min(920, Math.max(400, scaled)));
+  const scaled = 720 + absDistance * 0.19;
+  return Math.round(Math.min(1650, Math.max(720, scaled)));
 }
 
 /**
- * Smooth cubic ease-in-out curve for programmatic bidirectional navigation.
+ * Smooth cubic ease-in-out curve kept for symmetric transitions.
  */
 export function easeInOutCubic(t: number): number {
   const clamped = Math.min(1, Math.max(0, t));
   return clamped < 0.5
     ? 4 * clamped * clamped * clamped
     : 1 - Math.pow(-2 * clamped + 2, 3) / 2;
+}
+
+/**
+ * Luxury camera-dolly scroll curve: cubic-bezier(0.36, 0, 0.12, 1).
+ * Eases gently off the mark, glides smoothly through the middle, then spends
+ * the majority of the curve slowly feathering down to zero velocity.
+ */
+export function easeSmoothScroll(t: number): number {
+  const x = Math.min(1, Math.max(0, t));
+  if (x === 0 || x === 1) return x;
+
+  const p1x = 0.36;
+  const p2x = 0.12;
+  const sampleX = (u: number) =>
+    3 * (1 - u) * (1 - u) * u * p1x + 3 * (1 - u) * u * u * p2x + u * u * u;
+  const sampleDX = (u: number) =>
+    3 * (1 - u) * (1 - u) * p1x +
+    6 * (1 - u) * u * (p2x - p1x) +
+    3 * u * u * (1 - p2x);
+  const sampleY = (u: number) => 3 * (1 - u) * u * u + u * u * u; // p1y = 0, p2y = 1
+
+  // Solve sampleX(u) = x via Newton-Raphson with bounded clamp
+  let u = x;
+  for (let i = 0; i < 6; i++) {
+    const err = sampleX(u) - x;
+    const dx = sampleDX(u);
+    if (Math.abs(err) < 1e-6 || Math.abs(dx) < 1e-6) break;
+    u = Math.min(1, Math.max(0, u - err / dx));
+  }
+
+  return sampleY(u);
 }
 
 /**
@@ -79,11 +110,22 @@ export function smoothScrollToY(
   options?: {
     onDone?: () => void;
     onCancel?: () => void;
+    getScrollY?: () => number;
+    getMaxY?: () => number;
+    setScrollY?: (y: number) => void;
   },
 ): SmoothScrollHandle {
-  const maxY = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  const getScrollY = options?.getScrollY ?? (() => window.scrollY);
+  const getMaxY =
+    options?.getMaxY ??
+    (() => Math.max(0, document.documentElement.scrollHeight - window.innerHeight));
+  const setScrollY =
+    options?.setScrollY ??
+    ((y: number) => window.scrollTo({ top: y, behavior: 'auto' }));
+
+  const maxY = Math.max(0, getMaxY());
   const clampedTarget = Math.min(maxY, Math.max(0, targetY));
-  const startY = window.scrollY;
+  const startY = getScrollY();
   const delta = clampedTarget - startY;
 
   const prefersReduced =
@@ -91,7 +133,7 @@ export function smoothScrollToY(
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   if (prefersReduced || Math.abs(delta) < 2) {
-    window.scrollTo({ top: clampedTarget, behavior: 'auto' });
+    setScrollY(clampedTarget);
     options?.onDone?.();
     return { cancel: () => {} };
   }
@@ -142,9 +184,10 @@ export function smoothScrollToY(
     if (startTime === null) startTime = now;
     const elapsed = now - startTime;
     const progress = Math.min(1, elapsed / duration);
-    const eased = easeInOutCubic(progress);
+    const eased = easeSmoothScroll(progress);
 
-    window.scrollTo({ top: startY + delta * eased, behavior: 'auto' });
+    const nextY = progress >= 1 ? clampedTarget : startY + delta * eased;
+    setScrollY(nextY);
 
     if (progress >= 1) {
       finished = true;

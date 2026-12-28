@@ -3,18 +3,102 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Built by Jacky — Independent Web Design &amp; Interactive Builds</title>
+    <title>Built by Jacky — Web Design &amp; Free Homepage Mockups</title>
     <meta
       name="description"
-      content="Independent web design and frontend studio led by Jacky Tan. Explore Kettler Acoustics, Skill-Chain, interactive layout concepts, and request a free homepage mockup."
+      content="Independent web design and frontend studio by Jacky Tan. See live builds like Kettler Acoustics and Skill-Chain, and request a free homepage mockup today."
     />
-    <meta property="og:title" content="Built by Jacky — Independent Web Design &amp; Interactive Builds" />
+    <meta name="author" content="Jacky Tan" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="theme-color" content="#0e100e" />
+    <link rel="icon" href="/favicon.ico" />
+
+    <!-- OpenGraph / Social Share Cards -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:site_name" content="Built by Jacky" />
+    <meta property="og:title" content="Built by Jacky — Web Design &amp; Free Homepage Mockups" />
     <meta
       property="og:description"
-      content="Independent web design and frontend studio led by Jacky Tan. Explore Kettler Acoustics, Skill-Chain, interactive layout concepts, and request a free homepage mockup."
+      content="Independent web design and frontend studio by Jacky Tan. See live builds like Kettler Acoustics and Skill-Chain, and request a free homepage mockup today."
     />
-    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/assets/aistudio/Emerald_Sunlit_Cloudscape_753fe346.png" />
+    <meta property="og:image:alt" content="Built by Jacky — deep forest sunlit cloudscape backdrop" />
+
+    <!-- Twitter / X Cards -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Built by Jacky — Web Design &amp; Free Homepage Mockups" />
+    <meta
+      name="twitter:description"
+      content="Independent web design and frontend studio by Jacky Tan. See live builds like Kettler Acoustics and Skill-Chain, and request a free homepage mockup today."
+    />
+    <meta name="twitter:image" content="/assets/aistudio/Emerald_Sunlit_Cloudscape_753fe346.png" />
+    <meta name="twitter:image:alt" content="Built by Jacky — deep forest sunlit cloudscape backdrop" />
+
+    <!-- Schema.org Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Person",
+            "@id": "#jacky-tan",
+            "name": "Jacky Tan",
+            "email": "mailto:jackinson6435@gmail.com",
+            "jobTitle": "Independent Web Designer & Frontend Engineer",
+            "sameAs": ["https://instagram.com/jackytan_sw"]
+          },
+          {
+            "@type": "ProfessionalService",
+            "name": "Built by Jacky",
+            "description": "Independent web design and frontend engineering studio offering custom websites, interactive tools, and free homepage mockups before you spend a dollar.",
+            "founder": { "@id": "#jacky-tan" },
+            "email": "mailto:jackinson6435@gmail.com",
+            "sameAs": ["https://instagram.com/jackytan_sw"],
+            "serviceType": [
+              "Web Design",
+              "Frontend Development",
+              "Landing Page Redesign",
+              "Free Homepage Mockup"
+            ],
+            "offers": {
+              "@type": "Offer",
+              "name": "Free Homepage Mockup",
+              "price": "0",
+              "priceCurrency": "USD",
+              "description": "A tailored homepage concept built around your real business, offer, and audience before any deposit."
+            }
+          },
+          {
+            "@type": "WebSite",
+            "name": "Built by Jacky",
+            "inLanguage": "en",
+            "author": { "@id": "#jacky-tan" }
+          },
+          {
+            "@type": "ItemList",
+            "name": "Selected Web Projects",
+            "itemListElement": [
+              {
+                "@type": "ListItem",
+                "position": 1,
+                "name": "Skill-Chain",
+                "url": "https://skill-chain.pages.dev",
+                "description": "Adaptive calisthenics statics combo generator with a 6-step strength assessment and spin-wheel sequencer."
+              },
+              {
+                "@type": "ListItem",
+                "position": 2,
+                "name": "Kettler Acoustics",
+                "url": "https://kettler-acoustics.pages.dev",
+                "description": "Editorial storefront and interactive Sabine/Eyring room acoustics decay calculator for an architectural wood-panel maker."
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -24,6 +108,18 @@
   </head>
   <body class="bg-[var(--obsidian)] text-[var(--obsidian-ink)] antialiased selection:bg-[var(--signal)] selection:text-[var(--obsidian)]">
     <div id="root"></div>
+    <noscript>
+      <main style="max-width:720px;margin:0 auto;padding:48px 24px;font-family:system-ui,sans-serif;color:#f2efe9;background:#0e100e;">
+        <h1>Built by Jacky — Independent Web Design &amp; Frontend Studio</h1>
+        <p>I build a free homepage mockup before you spend a dollar—real sites, real code, judged on the work.</p>
+        <h2>Selected Shipped Work</h2>
+        <ul>
+          <li><a href="https://skill-chain.pages.dev" style="color:#c6fa50;">Skill-Chain</a> — Adaptive calisthenics statics combo generator.</li>
+          <li><a href="https://kettler-acoustics.pages.dev" style="color:#c6fa50;">Kettler Acoustics</a> — Editorial storefront and interactive Sabine/Eyring room acoustics calculator.</li>
+        </ul>
+        <p>Contact Jacky Tan: <a href="mailto:jackinson6435@gmail.com" style="color:#c6fa50;">jackinson6435@gmail.com</a> or <a href="https://instagram.com/jackytan_sw" style="color:#c6fa50;">@jackytan_sw</a> on Instagram.</p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

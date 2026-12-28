@@ -77,17 +77,17 @@ export default function App() {
   );
 
   // Cache section positions & total scrollable height so scroll frames never trigger layout reflow
-  // Note: uses plain DOM geometry (never smoother.offset()) so it is 100% safe inside ScrollTrigger refresh callbacks
+  // Uses content-relative coordinates (transform-invariant under ScrollSmoother inertia)
   const measureScrollLayout = useCallback(() => {
     const contentEl = contentRef.current;
     const contentHeight = contentEl?.scrollHeight ?? document.documentElement.scrollHeight;
-    const currentY = smootherRef.current ? smootherRef.current.scrollTop() : window.scrollY;
     const scrollable = Math.max(0, contentHeight - window.innerHeight);
+    const contentTop = contentEl ? contentEl.getBoundingClientRect().top : -window.scrollY;
 
     const positions = NAV_ITEMS.map((item) => {
       const el = document.getElementById(item.id);
       if (!el) return null;
-      return { id: item.id, top: el.getBoundingClientRect().top + currentY };
+      return { id: item.id, top: el.getBoundingClientRect().top - contentTop };
     }).filter((entry): entry is { id: string; top: number } => entry !== null);
 
     scrollMetricsRef.current = { scrollable, contentHeight, positions };
@@ -230,60 +230,83 @@ export default function App() {
     };
   }, []);
 
-  const scrollToY = useCallback((y: number) => {
-    if (smootherRef.current) {
-      smootherRef.current.scrollTo(y, true);
-    } else {
-      activeScrollRef.current?.cancel();
-      activeScrollRef.current = smoothScrollToY(y);
+  // Keep canonical, og:url, and social preview images accurate on any pages.dev or custom domain
+  useEffect(() => {
+    const origin = window.location.origin;
+    const canonicalUrl = `${origin}${window.location.pathname}`;
+    const absoluteImageUrl = `${origin}${HERO_CLOUD_IMAGE}`;
+
+    let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (!canonical) {
+      canonical = document.createElement('link');
+      canonical.rel = 'canonical';
+      document.head.appendChild(canonical);
     }
+    canonical.href = canonicalUrl;
+
+    const setMeta = (selector: string, attr: 'property' | 'name', key: string, content: string) => {
+      let tag = document.querySelector<HTMLMetaElement>(selector);
+      if (!tag) {
+        tag = document.createElement('meta');
+        tag.setAttribute(attr, key);
+        document.head.appendChild(tag);
+      }
+      tag.content = content;
+    };
+
+    setMeta('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
+    setMeta('meta[property="og:image"]', 'property', 'og:image', absoluteImageUrl);
+    setMeta('meta[name="twitter:image"]', 'name', 'twitter:image', absoluteImageUrl);
+  }, []);
+
+  const scrollToY = useCallback((y: number) => {
+    activeScrollRef.current?.cancel();
+    const smoother = smootherRef.current;
+    activeScrollRef.current = smoothScrollToY(y, {
+      getScrollY: () => (smoother ? smoother.scrollTop() : window.scrollY),
+      getMaxY: () =>
+        Math.max(
+          0,
+          (contentRef.current?.scrollHeight ?? document.documentElement.scrollHeight) -
+            window.innerHeight,
+        ),
+      setScrollY: (nextY) => {
+        if (smoother) {
+          smoother.scrollTop(nextY);
+        } else {
+          window.scrollTo({ top: nextY, behavior: 'auto' });
+        }
+      },
+    });
   }, []);
 
   const navigateTo = useCallback((id: string) => {
     activeScrollRef.current?.cancel();
+    const smoother = smootherRef.current;
+
+    const getScrollY = () => (smoother ? smoother.scrollTop() : window.scrollY);
+    const getMaxY = () =>
+      Math.max(
+        0,
+        (contentRef.current?.scrollHeight ?? document.documentElement.scrollHeight) -
+          window.innerHeight,
+      );
+    const setScrollY = (nextY: number) => {
+      if (smoother) {
+        smoother.scrollTop(nextY);
+      } else {
+        window.scrollTo({ top: nextY, behavior: 'auto' });
+      }
+    };
 
     if (id === 'top') {
       navLockRef.current = 'showcase';
       activeSectionRef.current = 'showcase';
       setActiveSection('showcase');
-      if (smootherRef.current) {
-        smootherRef.current.scrollTo(0, true);
-        window.setTimeout(() => {
-          navLockRef.current = null;
-        }, 700);
-      } else {
-        activeScrollRef.current = smoothScrollToY(0, {
-          onDone: () => {
-            navLockRef.current = null;
-          },
-          onCancel: () => {
-            navLockRef.current = null;
-          },
-        });
-      }
-      return;
-    }
-
-    const target = document.getElementById(id);
-    if (!target) return;
-
-    const currentY = smootherRef.current ? smootherRef.current.scrollTop() : window.scrollY;
-    const rawOffset = smootherRef.current
-      ? smootherRef.current.offset(target, 'top top')
-      : target.getBoundingClientRect().top + currentY;
-    const targetY = Math.max(0, rawOffset - (id === 'showcase' ? 0 : HEADER_HEIGHT));
-
-    navLockRef.current = id;
-    activeSectionRef.current = id;
-    setActiveSection(id);
-
-    if (smootherRef.current) {
-      smootherRef.current.scrollTo(targetY, true);
-      window.setTimeout(() => {
-        navLockRef.current = null;
-      }, 750);
-    } else {
-      activeScrollRef.current = smoothScrollToY(targetY, {
+      activeScrollRef.current = smoothScrollToY(0, {
+        getScrollY,
+        getMaxY,
+        setScrollY,
         onDone: () => {
           navLockRef.current = null;
         },
@@ -291,7 +314,34 @@ export default function App() {
           navLockRef.current = null;
         },
       });
+      return;
     }
+
+    const target = document.getElementById(id);
+    if (!target) return;
+
+    // Transform-invariant coordinate inside #smooth-content (exact even while mid-scroll or pinned)
+    const contentTop = contentRef.current
+      ? contentRef.current.getBoundingClientRect().top
+      : -window.scrollY;
+    const rawOffset = target.getBoundingClientRect().top - contentTop;
+    const targetY = Math.max(0, rawOffset - (id === 'showcase' ? 0 : HEADER_HEIGHT));
+
+    navLockRef.current = id;
+    activeSectionRef.current = id;
+    setActiveSection(id);
+
+    activeScrollRef.current = smoothScrollToY(targetY, {
+      getScrollY,
+      getMaxY,
+      setScrollY,
+      onDone: () => {
+        navLockRef.current = null;
+      },
+      onCancel: () => {
+        navLockRef.current = null;
+      },
+    });
   }, []);
 
   const scrollToContact = useCallback(
