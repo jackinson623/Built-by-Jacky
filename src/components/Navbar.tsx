@@ -13,8 +13,9 @@ export const NAV_ITEMS: NavItem[] = [
 ];
 
 const LIVE_LINKS = [
-  { label: 'Kettler Acoustics', sub: 'kettler-acoustics.pages.dev', href: 'https://kettler-acoustics.pages.dev' },
+  { label: 'Hawthorne Detailer', sub: 'hawthorne-detailer.pages.dev', href: 'https://hawthorne-detailer.pages.dev' },
   { label: 'Skill-Chain', sub: 'skill-chain.pages.dev', href: 'https://skill-chain.pages.dev' },
+  { label: 'Kettler Acoustics', sub: 'kettler-acoustics.pages.dev', href: 'https://kettler-acoustics.pages.dev' },
   { label: 'Instagram', sub: '@jackytan_sw', href: 'https://instagram.com/jackytan_sw' },
 ];
 

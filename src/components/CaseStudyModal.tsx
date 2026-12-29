@@ -18,13 +18,13 @@ export function CaseStudyModal({
   onSelectProject,
 }: CaseStudyModalProps) {
   const closeBtnRef = useRef<HTMLButtonElement>(null);
-  const [activeShot, setActiveShot] = useState<'0' | '1' | 'both'>(
-    initialShotIndex === 1 ? '1' : '0',
-  );
+  const [activeShot, setActiveShot] = useState<number | 'all'>(initialShotIndex);
 
   useEffect(() => {
-    setActiveShot(initialShotIndex === 1 ? '1' : '0');
-  }, [project?.id, initialShotIndex]);
+    if (!project) return;
+    const maxIdx = Math.max(0, project.screenshots.length - 1);
+    setActiveShot(Math.min(maxIdx, Math.max(0, initialShotIndex)));
+  }, [project, initialShotIndex]);
 
   useEffect(() => {
     if (!project) return;
@@ -97,15 +97,17 @@ export function CaseStudyModal({
               </p>
             </div>
 
-            <a
-              href={project.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-jab btn-jab-accent px-6 py-3 text-sm"
-            >
-              {project.liveLabel}
-              <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-            </a>
+            {project.liveUrl && project.liveLabel && (
+              <a
+                href={project.liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-jab btn-jab-accent px-6 py-3 text-sm"
+              >
+                {project.liveLabel}
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+            )}
           </div>
 
           {/* Metadata row */}
@@ -143,27 +145,27 @@ export function CaseStudyModal({
             />
           )}
 
-          {/* Skill-Chain real captures */}
+          {/* Multi-screen gallery captures (Hawthorne Detailer, Skill-Chain) */}
           {hasScreenshots && project.id !== 'kettler-acoustics' && project.screenshots && (
             <div className="mt-8">
               <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
                 <span className="font-mono-spec text-xs text-[var(--ink-muted)]">
-                  Live captures · {project.liveUrl?.replace(/^https?:\/\//, '')}
+                  {project.liveUrl
+                    ? `Live captures · ${project.liveUrl.replace(/^https?:\/\//, '')}`
+                    : `${project.screenshots.length} captured screens · ${project.title}`}
                 </span>
                 <div
                   role="group"
-                  aria-label="Select Skill-Chain screen"
+                  aria-label={`Select ${project.title} screen`}
                   className="flex flex-wrap items-center gap-2"
                 >
                   {project.screenshots.map((shot, idx) => (
                     <button
                       key={shot.src}
                       type="button"
-                      onClick={() => setActiveShot(String(idx) as '0' | '1')}
+                      onClick={() => setActiveShot(idx)}
                       className={`btn-jab px-4 py-1.5 text-xs ${
-                        activeShot === String(idx)
-                          ? 'btn-jab-dark'
-                          : 'btn-jab-outline-light'
+                        activeShot === idx ? 'btn-jab-dark' : 'btn-jab-outline-light'
                       }`}
                     >
                       {shot.label}
@@ -171,20 +173,22 @@ export function CaseStudyModal({
                   ))}
                   <button
                     type="button"
-                    onClick={() => setActiveShot('both')}
+                    onClick={() => setActiveShot('all')}
                     className={`btn-jab px-4 py-1.5 text-xs ${
-                      activeShot === 'both'
-                        ? 'btn-jab-dark'
-                        : 'btn-jab-outline-light'
+                      activeShot === 'all' ? 'btn-jab-dark' : 'btn-jab-outline-light'
                     }`}
                   >
-                    Both Screens
+                    {project.screenshots.length === 2 ? 'Both Screens' : 'All Screens'}
                   </button>
                 </div>
               </div>
 
-              {activeShot === 'both' ? (
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {activeShot === 'all' ? (
+                <div
+                  className={`grid grid-cols-1 gap-4 ${
+                    project.screenshots.length === 3 ? 'md:grid-cols-3' : 'md:grid-cols-2'
+                  }`}
+                >
                   {project.screenshots.map((shot) => (
                     <figure key={shot.src} className="space-y-2.5">
                       <div className="overflow-hidden rounded-[var(--radius-stage)] border border-[var(--rule)] bg-[#161716]">
@@ -204,20 +208,27 @@ export function CaseStudyModal({
                   ))}
                 </div>
               ) : (
-                <figure className="space-y-3">
-                  <div className="overflow-hidden rounded-[var(--radius-stage)] border border-[var(--rule)] bg-[#161716]">
-                    <ImageWithFallback
-                      src={project.screenshots[Number(activeShot)].src}
-                      alt={project.screenshots[Number(activeShot)].alt}
-                      fallbackTitle={project.screenshots[Number(activeShot)].label}
-                      loading="eager"
-                      className="w-full h-auto block"
-                    />
-                  </div>
-                  <figcaption className="text-sm leading-relaxed text-[var(--ink-muted)]">
-                    {project.screenshots[Number(activeShot)].caption}
-                  </figcaption>
-                </figure>
+                (() => {
+                  const shot =
+                    project.screenshots[typeof activeShot === 'number' ? activeShot : 0] ??
+                    project.screenshots[0];
+                  return (
+                    <figure className="space-y-3">
+                      <div className="overflow-hidden rounded-[var(--radius-stage)] border border-[var(--rule)] bg-[#161716]">
+                        <ImageWithFallback
+                          src={shot.src}
+                          alt={shot.alt}
+                          fallbackTitle={shot.label}
+                          loading="eager"
+                          className="w-full h-auto block"
+                        />
+                      </div>
+                      <figcaption className="text-sm leading-relaxed text-[var(--ink-muted)]">
+                        {shot.caption}
+                      </figcaption>
+                    </figure>
+                  );
+                })()
               )}
             </div>
           )}

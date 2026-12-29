@@ -13,8 +13,8 @@ export interface ProjectCaseStudy {
   discipline: string;
   year: string;
   summary: string;
-  liveUrl: string;
-  liveLabel: string;
+  liveUrl?: string;
+  liveLabel?: string;
   role: string;
   deliverables: string[];
   featured?: boolean;
@@ -27,6 +27,30 @@ export interface ProjectCaseStudy {
   outcomeNote: string;
   screenshots: ProjectScreenshot[];
 }
+
+export const HAWTHORNE_SCREENSHOTS: ProjectScreenshot[] = [
+  {
+    src: '/assets/aistudio/image_50bde856.png',
+    label: 'Bay 4 Hero',
+    caption:
+      'Moody SE Portland studio photography paired with bold-plus-outline display type ("Make your car look brand new.") and direct booking CTAs.',
+    alt: 'Hawthorne Detailer homepage showing a dark Porsche 911 in a concrete detailing bay with headline Make your car look brand new, Book a session and See pricing buttons.',
+  },
+  {
+    src: '/assets/aistudio/image_48513502.png',
+    label: 'Service Packages',
+    caption:
+      'Fixed-scope detailing menu with vehicle-size switching (Coupe / Sedan, SUV / Crossover, Truck / Full-Size Van), itemized scope lists, and upfront pricing.',
+    alt: 'Hawthorne Detailer fixed-scope packages screen displaying Essential Wash and Decontam at $245, Interior Restoration at $340, and One-Stage Enhancement at $680 with vehicle size selector.',
+  },
+  {
+    src: '/assets/aistudio/image_f1730240.png',
+    label: 'Client Reviews',
+    caption:
+      'Filterable archive of 8 Portland client notes (4.88 / 5) sorted by Paint Correction, Ceramic Coating, Interior, and Mobile service.',
+    alt: 'Hawthorne Detailer reviews page titled Driven daily with 4.88 out of 5 rating, category filter buttons, and documented Portland vehicle owner reviews.',
+  },
+];
 
 export const KETTLER_SCREENSHOTS: ProjectScreenshot[] = [
   {
@@ -71,8 +95,43 @@ export const SKILL_CHAIN_SCREENSHOTS: ProjectScreenshot[] = [
 
 export const PROJECTS: ProjectCaseStudy[] = [
   {
-    id: 'skill-chain',
+    id: 'hawthorne-detailer',
     index: '01',
+    title: 'Hawthorne Detailer',
+    kindLabel: 'Shipped Website',
+    discipline: 'Brand Web Design & Booking UX',
+    year: '2026',
+    summary:
+      'Editorial auto-detailing site for a SE Portland shop and mobile unit with transparent vehicle-sized packages and filterable client reviews.',
+    liveUrl: 'https://hawthorne-detailer.pages.dev',
+    liveLabel: 'Visit hawthorne-detailer.pages.dev',
+    role: 'Design, Copy & Frontend',
+    deliverables: ['Editorial Hero', 'Package Menu', 'Client Reviews', 'Booking Flow'],
+    featured: true,
+    screenshots: HAWTHORNE_SCREENSHOTS,
+    challenge:
+      'Local detailing sites hide pricing behind quote forms and bury service details inside generic photo carousels.',
+    approach:
+      'Opened with moody Bay 4 photography and immediate pricing links, paired with a clean fixed-scope package matrix and vehicle-specific proof.',
+    decisions: [
+      {
+        heading: 'Upfront package scoping',
+        detail: 'Coupe/Sedan, SUV, and Truck toggles let owners see exact scope, duration, and price before booking Bay 4.',
+      },
+      {
+        heading: 'Editorial contrast',
+        detail: 'Crisp glacier-blue italic accents and outline display type link the dark garage hero to the light stone service pages.',
+      },
+      {
+        heading: 'Filterable owner proof',
+        detail: 'Client notes filter by Paint Correction, Ceramic Coating, Interior, and Mobile with vehicle and neighborhood details.',
+      },
+    ],
+    outcomeNote: 'Live at hawthorne-detailer.pages.dev.',
+  },
+  {
+    id: 'skill-chain',
+    index: '02',
     title: 'Skill-Chain',
     kindLabel: 'Shipped Product',
     discipline: 'Product Design & Engineering',
@@ -106,7 +165,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
   },
   {
     id: 'kettler-acoustics',
-    index: '02',
+    index: '03',
     title: 'Kettler Acoustics',
     kindLabel: 'Shipped Website',
     discipline: 'Brand Web Design & Interactive Tooling',
@@ -117,7 +176,6 @@ export const PROJECTS: ProjectCaseStudy[] = [
     liveLabel: 'Visit kettler-acoustics.pages.dev',
     role: 'Design, Copy & Frontend',
     deliverables: ['Editorial Home', 'Panel Catalog', 'Room Calculator', 'Spec Bag'],
-    featured: true,
     screenshots: KETTLER_SCREENSHOTS,
     challenge:
       'Acoustic sites read like dated spec sheets that force buyers to email for basic pricing.',
