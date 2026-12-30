@@ -121,7 +121,7 @@ export function QuoteRecoverySection({ onAskAboutSystem }: QuoteRecoverySectionP
   return (
     <section
       id="recovery-system"
-      aria-label="The Quote Recovery System"
+      aria-label="Quote Checkin"
       className="scroll-mt-20 border-y border-[var(--obsidian-rule)] bg-[var(--obsidian)] text-[var(--obsidian-ink)]"
     >
       <div className="cinematic-section mx-auto max-w-[1440px] px-5 py-20 sm:px-8 lg:px-12 lg:py-28 will-change-[opacity,transform]">
@@ -129,7 +129,7 @@ export function QuoteRecoverySection({ onAskAboutSystem }: QuoteRecoverySectionP
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="font-mono-spec text-xs uppercase tracking-[0.14em] text-[var(--signal)]">
-              The Quote Recovery System
+              Quote Checkin
             </p>
             <h2 className="mt-2 font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-[-0.035em] leading-[1.0] text-[var(--obsidian-ink)]">
               Revive silent estimates and{' '}
@@ -179,7 +179,7 @@ export function QuoteRecoverySection({ onAskAboutSystem }: QuoteRecoverySectionP
                 <span className="h-2.5 w-2.5 rounded-full bg-white/15" />
               </div>
               <span className="font-mono-spec text-[11px] text-[var(--obsidian-muted)]">
-                Northline Sign &amp; Wrap · Follow-Up Dashboard
+                Quote Checkin · Northline Sign &amp; Wrap
               </span>
             </div>
             <span className="font-mono-spec text-[10px] uppercase tracking-[0.12em] text-[var(--signal)]">
@@ -332,10 +332,10 @@ export function QuoteRecoverySection({ onAskAboutSystem }: QuoteRecoverySectionP
               </p>
               <button
                 type="button"
-                onClick={() => onAskAboutSystem('Quote recovery system for sign / wrap shop')}
+                onClick={() => onAskAboutSystem('Quote Checkin for sign / wrap shop')}
                 className="studio-link mt-5 text-sm font-semibold text-[var(--signal)] cursor-pointer"
               >
-                Ask about setting this up
+                Ask about Quote Checkin
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>

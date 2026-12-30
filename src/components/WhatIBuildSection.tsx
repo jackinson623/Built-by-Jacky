@@ -22,7 +22,7 @@ const PILLARS = [
   {
     index: '02',
     title: 'Quote Follow-Up Systems',
-    subtitle: 'QuoteBack',
+    subtitle: 'Quote Checkin',
     summary:
       'I build lightweight follow-up systems for trade contractors so new leads get answered fast and sent estimates do not go cold.',
     highlights: [
@@ -30,8 +30,8 @@ const PILLARS = [
       'Reply-aware Day 2 / Day 7 estimate follow-ups that stop on reply',
       'Past-quote reactivation sent from your own domain',
     ],
-    ctaLabel: 'Ask about QuoteBack',
-    ctaContext: 'QuoteBack follow-up system',
+    ctaLabel: 'Ask about Quote Checkin',
+    ctaContext: 'Quote Checkin follow-up system',
   },
 ];
 

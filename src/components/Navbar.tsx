@@ -7,7 +7,7 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { id: 'recovery-system', label: 'Quote System' },
+  { id: 'recovery-system', label: 'Quote Checkin' },
   { id: 'work', label: 'Work' },
   { id: 'process', label: 'Process' },
   { id: 'contact', label: 'Contact' },

@@ -23,7 +23,7 @@ export function Footer({ onNavigate, onNavigateRoute }: FooterProps) {
             onClick={() => onNavigate('recovery-system')}
             className="hover:text-white transition-colors cursor-pointer"
           >
-            Quote System
+            Quote Checkin
           </button>
           <button
             type="button"
