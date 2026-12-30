@@ -1,5 +1,6 @@
-import { ArrowUpRight, Check, Copy, Mail } from 'lucide-react';
-import { type FormEvent, useEffect, useState } from 'react';
+import { ArrowUpRight, Check, Copy, Loader2, Mail } from 'lucide-react';
+import { type FormEvent, useEffect, useMemo, useState } from 'react';
+import { normalizeWorkerUrl } from '../utils/quoteback';
 import {
   type InquiryFormData,
   type ValidationErrors,
@@ -17,6 +18,11 @@ const INSTAGRAM_HANDLE = '@jackytan_sw';
 const INSTAGRAM_URL = 'https://instagram.com/jackytan_sw';
 
 export function ContactSection({ prefilledGoal = '' }: ContactSectionProps) {
+  const workerUrl = useMemo(
+    () => normalizeWorkerUrl(import.meta.env.VITE_QUOTEBACK_WORKER_URL as string | undefined),
+    [],
+  );
+
   const [form, setForm] = useState<InquiryFormData>({
     name: '',
     email: '',
@@ -25,6 +31,9 @@ export function ContactSection({ prefilledGoal = '' }: ContactSectionProps) {
   });
   const [errors, setErrors] = useState<ValidationErrors>({});
   const [submittedData, setSubmittedData] = useState<InquiryFormData | null>(null);
+  const [sentViaApi, setSentViaApi] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitNote, setSubmitNote] = useState('');
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   useEffect(() => {
@@ -43,23 +52,64 @@ export function ContactSection({ prefilledGoal = '' }: ContactSectionProps) {
     }
   };
 
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const nextErrors = validateInquiry(form);
     setErrors(nextErrors);
 
-    if (isInquiryValid(nextErrors)) {
-      setSubmittedData({
-        name: form.name.trim(),
-        email: form.email.trim(),
-        siteOrHandle: form.siteOrHandle.trim(),
-        goal: form.goal.trim(),
+    if (!isInquiryValid(nextErrors)) return;
+
+    const cleaned: InquiryFormData = {
+      name: form.name.trim(),
+      email: form.email.trim(),
+      siteOrHandle: form.siteOrHandle.trim(),
+      goal: form.goal.trim(),
+    };
+
+    if (!workerUrl) {
+      setSentViaApi(false);
+      setSubmitNote('');
+      setSubmittedData(cleaned);
+      return;
+    }
+
+    setSubmitting(true);
+    setSubmitNote('');
+
+    try {
+      const res = await fetch(`${workerUrl}/api/lead/jackytan`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({
+          name: cleaned.name,
+          email: cleaned.email,
+          website: cleaned.siteOrHandle,
+          message: cleaned.goal,
+          source: 'built-by-jacky',
+        }),
       });
+
+      if (res.ok) {
+        setSentViaApi(true);
+        setSubmittedData(cleaned);
+      } else {
+        setSentViaApi(false);
+        setSubmitNote('Direct delivery was unavailable, so your message is ready to send via email below.');
+        setSubmittedData(cleaned);
+      }
+    } catch {
+      setSentViaApi(false);
+      setSubmitNote('Could not reach the server right now, so your message is ready to send via email below.');
+      setSubmittedData(cleaned);
+    } finally {
+      setSubmitting(false);
     }
   };
 
   const handleReset = () => {
     setSubmittedData(null);
+    setSentViaApi(false);
+    setSubmitNote('');
     setForm({ name: '', email: '', siteOrHandle: '', goal: '' });
     setErrors({});
   };
@@ -156,15 +206,27 @@ export function ContactSection({ prefilledGoal = '' }: ContactSectionProps) {
               >
                 <div className="flex items-center gap-2 font-mono-spec text-xs text-[var(--accent)]">
                   <Check className="h-4 w-4" aria-hidden="true" />
-                  <span>Brief prepared for Jacky</span>
+                  <span>{sentViaApi ? 'Sent directly to Jacky' : 'Brief prepared for Jacky'}</span>
                 </div>
                 <h3 className="mt-3 font-display text-2xl sm:text-3xl font-bold tracking-[-0.025em] text-[var(--ink)]">
-                  Thanks, {submittedData.name}. Ready to send.
+                  {sentViaApi
+                    ? `Thanks, ${submittedData.name}. Request received.`
+                    : `Thanks, ${submittedData.name}. Ready to send.`}
                 </h3>
                 <p className="mt-3 text-sm leading-relaxed text-[var(--ink-muted)]">
-                  Open your email client below to send directly to{' '}
-                  <span className="font-semibold text-[var(--ink)]">{CONTACT_EMAIL}</span>, or DM{' '}
-                  <span className="font-semibold text-[var(--ink)]">{INSTAGRAM_HANDLE}</span> on Instagram.
+                  {sentViaApi ? (
+                    <>
+                      I have your link and will reply to{' '}
+                      <span className="font-semibold text-[var(--ink)]">{submittedData.email}</span>{' '}
+                      within 24 hours.
+                    </>
+                  ) : (
+                    <>
+                      {submitNote ? `${submitNote} ` : ''}Open your email client below to send directly to{' '}
+                      <span className="font-semibold text-[var(--ink)]">{CONTACT_EMAIL}</span>, or DM{' '}
+                      <span className="font-semibold text-[var(--ink)]">{INSTAGRAM_HANDLE}</span> on Instagram.
+                    </>
+                  )}
                 </p>
 
                 <dl className="mt-6 space-y-2 border-y border-[var(--rule)] py-4 text-sm">
@@ -181,10 +243,14 @@ export function ContactSection({ prefilledGoal = '' }: ContactSectionProps) {
                 <div className="mt-6 flex flex-wrap items-center gap-5">
                   <a
                     href={buildMailtoUrl(submittedData, CONTACT_EMAIL)}
-                    className="btn-jab btn-jab-dark px-6 py-3 text-sm"
+                    className={
+                      sentViaApi
+                        ? 'btn-jab btn-jab-outline-light px-6 py-3 text-sm'
+                        : 'btn-jab btn-jab-dark px-6 py-3 text-sm'
+                    }
                   >
                     <Mail className="h-4 w-4" aria-hidden="true" />
-                    Send via email app
+                    {sentViaApi ? 'Also send via email app' : 'Send via email app'}
                   </a>
                   <button
                     type="button"
@@ -324,9 +390,17 @@ export function ContactSection({ prefilledGoal = '' }: ContactSectionProps) {
                 <div className="pt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                   <button
                     type="submit"
-                    className="btn-jab btn-jab-dark px-7 py-3.5 text-sm"
+                    disabled={submitting}
+                    className="btn-jab btn-jab-dark px-7 py-3.5 text-sm disabled:opacity-60 disabled:cursor-not-allowed"
                   >
-                    Request free mockup
+                    {submitting ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                        Sending...
+                      </>
+                    ) : (
+                      'Request free mockup'
+                    )}
                   </button>
                   <span className="font-mono-spec text-xs text-[var(--ink-muted)]">
                     Replies in 24h.

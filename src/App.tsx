@@ -1,12 +1,16 @@
 import gsap from 'gsap';
 import { ScrollSmoother } from 'gsap/ScrollSmoother';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowDown } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CaseStudyModal } from './components/CaseStudyModal';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
+import { MockupComparator } from './components/MockupComparator';
 import { NAV_ITEMS, Navbar } from './components/Navbar';
+import { OnboardPage } from './components/OnboardPage';
+import { PrivacyPage } from './components/PrivacyPage';
+import { QuoteRecoverySection } from './components/QuoteRecoverySection';
 import { RegistrationMotif } from './components/RegistrationMotif';
 import { WorkGallery } from './components/WorkGallery';
 import {
@@ -14,6 +18,7 @@ import {
   PROJECTS,
   type ProjectCaseStudy,
 } from './data/projects';
+import { type AppRoute, resolveAppRoute } from './utils/quoteback';
 import { getActiveSectionId } from './utils/scrollNav';
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
@@ -31,7 +36,7 @@ export default function App() {
   const smootherRef = useRef<ScrollSmoother | null>(null);
   const navLockRef = useRef<string | null>(null);
   const veilTimersRef = useRef<number[]>([]);
-  const activeSectionRef = useRef<string>('work');
+  const activeSectionRef = useRef<string>('recovery-system');
   const lastProgressRef = useRef<number>(-1);
   const scrollMetricsRef = useRef<{
     scrollable: number;
@@ -39,12 +44,34 @@ export default function App() {
     positions: Array<{ id: string; top: number }>;
   }>({ scrollable: 1, contentHeight: 1, positions: [] });
 
+  const [route, setRoute] = useState<AppRoute>(() =>
+    typeof window !== 'undefined' ? resolveAppRoute(window.location.pathname) : 'home',
+  );
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [selectedShotIndex, setSelectedShotIndex] = useState<number>(0);
-  const [activeSection, setActiveSection] = useState<string>('work');
+  const [activeSection, setActiveSection] = useState<string>('recovery-system');
   const [prefilledGoal, setPrefilledGoal] = useState('');
   const [smootherReady, setSmootherReady] = useState(false);
   const [veilVisible, setVeilVisible] = useState(false);
+
+  const navigateRoute = useCallback((path: string) => {
+    if (typeof window === 'undefined') return;
+    const nextRoute = resolveAppRoute(path);
+    if (window.location.pathname !== path) {
+      window.history.pushState({}, '', path);
+    }
+    setRoute(nextRoute);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, []);
+
+  useEffect(() => {
+    const onPopState = () => {
+      setRoute(resolveAppRoute(window.location.pathname));
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   const openProject = useCallback((projectId: string, shotIndex = 0) => {
     setSelectedShotIndex(shotIndex);
@@ -113,8 +140,13 @@ export default function App() {
     syncScrollRef.current = updateScrollUI;
   }, [updateScrollUI]);
 
-  // Keep exact GSAP ScrollSmoother + slow cinematic scroll-linked section fades
+  // Keep exact GSAP ScrollSmoother + slow cinematic scroll-linked section fades (home route only)
   useEffect(() => {
+    if (route !== 'home') {
+      smootherRef.current = null;
+      setSmootherReady(false);
+      return;
+    }
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced || !wrapperRef.current || !contentRef.current) {
       setSmootherReady(true);
@@ -204,10 +236,10 @@ export default function App() {
       setSmootherReady(false);
       ctx.revert();
     };
-  }, [measureScrollLayout, updateScrollUI]);
+  }, [route, measureScrollLayout, updateScrollUI]);
 
   useEffect(() => {
-    if (!smootherReady) return;
+    if (route !== 'home' || !smootherReady) return;
     const rafId = window.requestAnimationFrame(() => {
       ScrollTrigger.refresh();
       measureScrollLayout();
@@ -283,7 +315,7 @@ export default function App() {
       const targetY = computeTargetY();
       if (targetY === null) return;
 
-      const lockSection = id === 'top' ? 'work' : id;
+      const lockSection = id === 'top' ? 'recovery-system' : id;
       navLockRef.current = lockSection;
       activeSectionRef.current = lockSection;
       setActiveSection(lockSection);
@@ -351,6 +383,14 @@ export default function App() {
     [selectedProjectId],
   );
 
+  if (route === 'onboard') {
+    return <OnboardPage onNavigateHome={() => navigateRoute('/')} />;
+  }
+
+  if (route === 'privacy') {
+    return <PrivacyPage onNavigateHome={() => navigateRoute('/')} />;
+  }
+
   return (
     <div id="top" className="min-h-screen bg-[var(--obsidian)] text-[var(--obsidian-ink)]">
       <Navbar
@@ -413,43 +453,75 @@ export default function App() {
               </div>
 
               <div className="hero-cinematic-exit relative z-10 mx-auto w-full max-w-[1440px] px-5 pt-32 pb-12 sm:px-8 sm:pb-16 lg:px-12 lg:pb-20 will-change-[opacity,transform]">
-                <h1 className="hero-enter font-display text-[clamp(3.3rem,10.8vw,9.4rem)] font-extrabold uppercase tracking-[-0.048em] leading-[0.88] text-[var(--obsidian-ink)]">
-                  BUILT TO
+                <h1 className="hero-enter font-display text-[clamp(2.55rem,6.9vw,6.35rem)] font-extrabold uppercase tracking-[-0.044em] leading-[0.92] text-[var(--obsidian-ink)]">
+                  TURN STALLED
                   <br />
-                  <span className="font-editorial italic font-normal lowercase tracking-[-0.03em] text-[var(--signal)]">
-                    convert
+                  QUOTES INTO{' '}
+                  <span className="font-editorial italic font-normal lowercase tracking-[-0.025em] text-[var(--signal)]">
+                    booked installs
                   </span>
                   .
                 </h1>
 
                 <div className="hero-enter mt-8 flex flex-col gap-7 sm:mt-10 sm:flex-row sm:items-end sm:justify-between">
-                  <p className="max-w-[40ch] text-base sm:text-lg leading-relaxed text-[#e8ebf0]">
-                    Free homepage mockup before you spend a dollar.
+                  <p className="max-w-[50ch] text-base sm:text-lg leading-relaxed text-[#e8ebf0]">
+                    I set up automated, polite follow-up systems for sign and wrap shops — reviving stalled proofs and silent estimates without ad spend.
                   </p>
 
-                  <div className="flex flex-wrap items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-5 shrink-0">
                     <button
                       type="button"
-                      onClick={() => navigateTo('work')}
+                      onClick={() => navigateTo('recovery-system')}
                       className="btn-jab btn-jab-light px-6 py-3.5 text-sm"
                     >
-                      Explore work
-                      <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+                      See How It Works
                     </button>
                     <button
                       type="button"
-                      onClick={() => scrollToContact()}
-                      className="btn-jab btn-jab-outline-dark px-6 py-3.5 text-sm"
+                      onClick={() => navigateTo('work')}
+                      className="studio-link text-sm font-semibold text-[#e8ebf0] hover:text-[var(--signal)] transition-colors cursor-pointer"
                     >
-                      Free mockup
+                      View Web &amp; App Work
+                      <ArrowDown className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </div>
                 </div>
               </div>
             </section>
 
-            {/* SCENE 02 — Non-linear White Gallery Exhibition (Hawthorne Detailer, Skill-Chain, Kettler Acoustics) */}
+            {/* SCENE 02 — The Quote Recovery System (Sign & Wrap Shops) */}
+            <QuoteRecoverySection onAskAboutSystem={scrollToContact} />
+
+            {/* SCENE 03 — Non-linear White Gallery Exhibition (Hawthorne Detailer, Skill-Chain, Kettler Acoustics) */}
             <WorkGallery projects={PROJECTS} onOpenProject={openProject} />
+
+            {/* SCENE 02C — Kettler Acoustics Interactive Before / After Comparator */}
+            <section
+              id="comparator"
+              aria-label="Before and after website comparison"
+              className="scroll-mt-20 border-y border-[var(--obsidian-rule)] bg-[var(--obsidian)] text-[var(--obsidian-ink)]"
+            >
+              <div className="cinematic-section mx-auto max-w-[1440px] px-5 py-20 sm:px-8 lg:px-12 lg:py-24 will-change-[opacity,transform]">
+                <div className="mb-10 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+                  <div>
+                    <p className="font-mono-spec text-xs uppercase tracking-[0.14em] text-[var(--signal)]">
+                      Before &amp; After
+                    </p>
+                    <h2 className="mt-2 font-display text-3xl sm:text-5xl font-bold tracking-[-0.035em] leading-[1.03] text-[var(--obsidian-ink)]">
+                      See the{' '}
+                      <span className="font-editorial italic font-normal text-[var(--signal)]">
+                        shift
+                      </span>{' '}
+                      side by side.
+                    </h2>
+                  </div>
+                  <p className="max-w-[40ch] text-sm sm:text-base leading-relaxed text-[var(--obsidian-muted)]">
+                    Compare a typical cluttered quote-gated site against a clear, conversion-focused rebuild.
+                  </p>
+                </div>
+                <MockupComparator onRequestMockup={scrollToContact} />
+              </div>
+            </section>
 
             {/* SCENE 03 — 4-Step Process (restored before Contact) */}
             <section
@@ -506,7 +578,7 @@ export default function App() {
             </div>
           </main>
 
-          <Footer onNavigate={navigateTo} />
+          <Footer onNavigate={navigateTo} onNavigateRoute={navigateRoute} />
         </div>
       </div>
 

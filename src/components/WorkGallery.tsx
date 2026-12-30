@@ -170,14 +170,28 @@ export function WorkGallery({ projects, onOpenProject }: WorkGalleryProps) {
     >
       <div className="relative z-10 mx-auto max-w-[1440px] px-5 pt-20 pb-24 sm:px-8 lg:px-12 lg:pt-24 lg:pb-28">
         {/* Clean gallery header */}
-        <div className="cinematic-section flex flex-col gap-2 border-b border-black/[0.08] pb-6 sm:flex-row sm:items-end sm:justify-between will-change-[opacity,transform]">
-          <h2 className="font-display text-4xl sm:text-6xl font-extrabold tracking-[-0.045em] leading-[0.94] text-[var(--ink)]">
-            Selected{' '}
-            <span className="font-editorial italic font-normal text-[var(--accent)]">
-              work
-            </span>
-          </h2>
-          <p className="text-sm text-[#5c626a]">
+        <div className="cinematic-section flex flex-col gap-6 border-b border-black/[0.08] pb-8 lg:flex-row lg:items-end lg:justify-between will-change-[opacity,transform]">
+          <div className="space-y-4">
+            <div>
+              <p className="font-mono-spec text-xs uppercase tracking-[0.14em] text-[var(--accent)]">
+                Websites &amp; Custom Apps
+              </p>
+              <h2 className="mt-2 font-display text-4xl sm:text-6xl font-extrabold tracking-[-0.045em] leading-[0.94] text-[var(--ink)]">
+                Selected{' '}
+                <span className="font-editorial italic font-normal text-[var(--accent)]">
+                  work
+                </span>
+              </h2>
+            </div>
+
+            <p className="max-w-none border-l-2 border-[var(--accent)] pl-4 text-lg sm:text-xl font-semibold tracking-[-0.018em] leading-snug text-[var(--ink)]">
+              Alongside follow-up systems, I build{' '}
+              <span className="text-[var(--accent)]">fast conversion websites</span> and{' '}
+              <span className="text-[var(--accent)]">custom web apps</span>.
+            </p>
+          </div>
+
+          <p className="text-sm text-[#5c626a] shrink-0">
             01 — 0{projects.length}{' '}
             <span aria-hidden="true" className="mx-1.5 text-black/25">
               ·

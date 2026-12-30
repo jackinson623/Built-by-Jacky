@@ -1,12 +1,16 @@
+import { JTMonogram } from './JTMonogram';
+
 interface FooterProps {
   onNavigate: (id: string) => void;
+  onNavigateRoute?: (path: string) => void;
 }
 
-export function Footer({ onNavigate }: FooterProps) {
+export function Footer({ onNavigate, onNavigateRoute }: FooterProps) {
   return (
     <footer className="bg-black text-[#e8eaed] border-t border-white/10">
       <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-4 sm:px-8 lg:px-12 text-[11px] sm:text-xs">
-        <span className="font-display font-bold tracking-[-0.02em] text-white">
+        <span className="inline-flex items-center gap-2 font-display font-bold tracking-[-0.02em] text-white">
+          <JTMonogram size={22} variant="dark" />
           Built by Jacky
         </span>
 
@@ -14,6 +18,13 @@ export function Footer({ onNavigate }: FooterProps) {
           aria-label="Footer navigation"
           className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[#a5aeb8]"
         >
+          <button
+            type="button"
+            onClick={() => onNavigate('recovery-system')}
+            className="hover:text-white transition-colors cursor-pointer"
+          >
+            Quote System
+          </button>
           <button
             type="button"
             onClick={() => onNavigate('work')}
@@ -35,6 +46,18 @@ export function Footer({ onNavigate }: FooterProps) {
           >
             Contact
           </button>
+          <a
+            href="/privacy"
+            onClick={(e) => {
+              if (onNavigateRoute) {
+                e.preventDefault();
+                onNavigateRoute('/privacy');
+              }
+            }}
+            className="hover:text-white transition-colors"
+          >
+            Privacy
+          </a>
           <a
             href="mailto:jackinson6435@gmail.com"
             className="hover:text-[var(--signal)] transition-colors"

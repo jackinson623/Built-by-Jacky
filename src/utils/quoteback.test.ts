@@ -1,0 +1,89 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {
+  MAX_CSV_BYTES,
+  MAX_CSV_ROWS,
+  createInitialOnboardValues,
+  normalizeWorkerUrl,
+  parseQuotesCsv,
+  resolveAppRoute,
+  validateOnboardStep,
+} from './quoteback';
+
+test('normalizeWorkerUrl strips trailing slashes and rejects non-http values', () => {
+  assert.equal(
+    normalizeWorkerUrl('https://quoteback.example.workers.dev///'),
+    'https://quoteback.example.workers.dev',
+  );
+  assert.equal(normalizeWorkerUrl('  '), '');
+  assert.equal(normalizeWorkerUrl('ftp://invalid.example'), '');
+  assert.equal(normalizeWorkerUrl(undefined), '');
+});
+
+test('resolveAppRoute handles /onboard, /privacy, trailing slashes, and home fallback', () => {
+  assert.equal(resolveAppRoute('/onboard'), 'onboard');
+  assert.equal(resolveAppRoute('/onboard/'), 'onboard');
+  assert.equal(resolveAppRoute('/privacy'), 'privacy');
+  assert.equal(resolveAppRoute('/PRIVACY/'), 'privacy');
+  assert.equal(resolveAppRoute('/'), 'home');
+  assert.equal(resolveAppRoute('/anything-else'), 'home');
+});
+
+test('parseQuotesCsv parses quoted fields and counts data rows accurately', () => {
+  const csv = [
+    'Name,Email,Project,Amount',
+    '"Smith, Jordan",jordan@example.com,"Cedar deck, 16x20","$14,500"',
+    'Alex Chen,alex@example.com,Covered patio,$9800',
+    ',,,',
+  ].join('\n');
+
+  const res = parseQuotesCsv(csv);
+  assert.equal(res.ok, true);
+  assert.deepEqual(res.headers, ['Name', 'Email', 'Project', 'Amount']);
+  assert.equal(res.rowCount, 2);
+  assert.equal(res.truncated, false);
+  assert.equal(res.rows[0][0], 'Smith, Jordan');
+  assert.equal(res.rows[0][2], 'Cedar deck, 16x20');
+});
+
+test('parseQuotesCsv enforces 2MB limit, 500-row cap, and unclosed quotes', () => {
+  const tooBig = parseQuotesCsv('a,b\n1,2', MAX_CSV_BYTES + 1);
+  assert.equal(tooBig.ok, false);
+  assert.match(tooBig.error ?? '', /2MB/);
+
+  const unclosed = parseQuotesCsv('Name,Email\n"Jordan,jordan@example.com');
+  assert.equal(unclosed.ok, false);
+
+  const manyRows = ['Name,Email', ...Array.from({ length: MAX_CSV_ROWS + 20 }, (_, i) => `Lead ${i},lead${i}@ex.com`)].join('\n');
+  const capped = parseQuotesCsv(manyRows);
+  assert.equal(capped.ok, true);
+  assert.equal(capped.rowCount, MAX_CSV_ROWS);
+  assert.equal(capped.truncated, true);
+});
+
+test('validateOnboardStep validates business details and compliance checkbox', () => {
+  const blank = createInitialOnboardValues('');
+  const step0Errors = validateOnboardStep(0, blank);
+  assert.ok(step0Errors.businessName);
+  assert.ok(step0Errors.alertEmail);
+  assert.ok(step0Errors.businessPhone);
+
+  const validStep0 = {
+    ...blank,
+    businessName: 'RC Deck Co',
+    contactNameTitle: 'Baylor Reed, Owner',
+    alertEmail: 'baylor@rcdeckco.com',
+    businessPhone: '503-555-0192',
+    serviceAreas: 'Portland, Lake Oswego',
+    coreProjectsAndPrice: 'Composite & cedar decks ($12k–$35k)',
+  };
+  assert.deepEqual(validateOnboardStep(0, validStep0), {});
+
+  const step4Errors = validateOnboardStep(4, validStep0);
+  assert.ok(step4Errors.complianceConfirmed);
+
+  assert.deepEqual(
+    validateOnboardStep(4, { ...validStep0, complianceConfirmed: true }),
+    {},
+  );
+});
