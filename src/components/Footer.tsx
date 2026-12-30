@@ -7,37 +7,30 @@ interface FooterProps {
 
 export function Footer({ onNavigate, onNavigateRoute }: FooterProps) {
   return (
-    <footer className="bg-black text-[#e8eaed] border-t border-white/10">
-      <div className="mx-auto flex max-w-[1320px] flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-4 sm:px-8 lg:px-12 text-[11px] sm:text-xs">
-        <span className="inline-flex items-center gap-2 font-display font-bold tracking-[-0.02em] text-white">
+    <footer className="bg-[#111111] text-[#f5f5f4] border-t border-white/10">
+      <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-x-8 gap-y-4 px-5 py-7 sm:px-8 lg:px-12 text-xs">
+        <span className="inline-flex items-center gap-2.5 font-medium tracking-[-0.015em] text-[#f5f5f4]">
           <JTMonogram size={22} variant="dark" />
           Built by Jacky
         </span>
 
         <nav
           aria-label="Footer navigation"
-          className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[#a5aeb8]"
+          className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[#a1a19d]"
         >
           <button
             type="button"
-            onClick={() => onNavigate('recovery-system')}
+            onClick={() => onNavigate('how-it-works')}
             className="hover:text-white transition-colors cursor-pointer"
           >
-            Quote Checkin
+            How It Works
           </button>
           <button
             type="button"
-            onClick={() => onNavigate('work')}
+            onClick={() => onNavigate('selected-work')}
             className="hover:text-white transition-colors cursor-pointer"
           >
-            Work
-          </button>
-          <button
-            type="button"
-            onClick={() => onNavigate('process')}
-            className="hover:text-white transition-colors cursor-pointer"
-          >
-            Process
+            Selected Work
           </button>
           <button
             type="button"
@@ -60,7 +53,7 @@ export function Footer({ onNavigate, onNavigateRoute }: FooterProps) {
           </a>
           <a
             href="mailto:jackinson6435@gmail.com"
-            className="hover:text-[var(--signal)] transition-colors"
+            className="hover:text-white transition-colors"
           >
             jackinson6435@gmail.com
           </a>
@@ -68,13 +61,13 @@ export function Footer({ onNavigate, onNavigateRoute }: FooterProps) {
             href="https://instagram.com/jackytan_sw"
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:text-[var(--signal)] transition-colors"
+            className="hover:text-white transition-colors"
           >
             @jackytan_sw
           </a>
         </nav>
 
-        <span className="font-mono-spec text-[11px] text-[#8d96a1]">
+        <span className="text-[#8a8a86] tabular-nums">
           &copy; {new Date().getFullYear()} Built by Jacky
         </span>
       </div>

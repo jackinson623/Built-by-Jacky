@@ -135,14 +135,14 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
       }
 
       if (token.toLowerCase() === 'demo') {
-        const demoBusiness = 'RC Deck Co';
+        const demoBusiness = 'Metro Sign & Wrap Co.';
         if (!cancelled) {
           setValues((prev) => ({
             ...createInitialOnboardValues(demoBusiness),
             ...prev,
             businessName: demoBusiness,
-            fromDisplayName: 'Baylor at RC Deck Co',
-            sendingPrefix: 'estimates@mail.rcdeckco.com',
+            fromDisplayName: 'Alex at Metro Sign & Wrap Co.',
+            sendingPrefix: 'estimates@mail.yourshop.com',
           }));
           setVerifyState({
             status: 'ready',
@@ -654,7 +654,7 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
                       value={values.businessName}
                       onChange={(v) => updateField('businessName', v)}
                       error={errors.businessName}
-                      placeholder="RC Deck Co"
+                      placeholder="Metro Sign & Wrap Co."
                     />
                     <Field
                       id="contactNameTitle"
@@ -662,7 +662,7 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
                       value={values.contactNameTitle}
                       onChange={(v) => updateField('contactNameTitle', v)}
                       error={errors.contactNameTitle}
-                      placeholder="Baylor Reed, Owner"
+                      placeholder="Alex Rivera, Owner"
                     />
                     <Field
                       id="alertEmail"
@@ -671,7 +671,7 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
                       value={values.alertEmail}
                       onChange={(v) => updateField('alertEmail', v)}
                       error={errors.alertEmail}
-                      placeholder="baylor@rcdeckco.com"
+                      placeholder="alex@metrosignwrap.com"
                     />
                     <Field
                       id="businessPhone"
@@ -688,7 +688,7 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
                         label="Website URL"
                         value={values.websiteUrl}
                         onChange={(v) => updateField('websiteUrl', v)}
-                        placeholder="https://rcdeckco.com"
+                        placeholder="https://metrosignwrap.com"
                       />
                     </div>
                     <div className="sm:col-span-2">
@@ -708,7 +708,7 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
                         value={values.coreProjectsAndPrice}
                         onChange={(v) => updateField('coreProjectsAndPrice', v)}
                         error={errors.coreProjectsAndPrice}
-                        placeholder="Composite & cedar decks ($14k–$38k), covered patio structures ($18k–$45k)"
+                        placeholder="Sprinter van wrap, storefront channel letters, box truck wraps ($3.5k–$22k)"
                         rows={3}
                       />
                     </div>
@@ -721,7 +721,7 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
                     <div className="flex items-start gap-3 rounded-[10px] border border-[var(--accent)]/25 bg-[var(--canvas)] p-4 text-sm text-[var(--ink)]">
                       <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
                       <p>
-                        <strong>No passwords needed.</strong> Never share your registrar or email login credentials here—I only need to know where your domain lives so we can verify sending cleanly via DNS.
+                        <strong>No passwords ever required.</strong> Never share your registrar, Gmail, or QuickBooks login credentials here—I only need to know where your domain lives so we can verify sending cleanly via DNS.
                       </p>
                     </div>
 
@@ -795,7 +795,7 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
                         value={values.fromDisplayName}
                         onChange={(v) => updateField('fromDisplayName', v)}
                         error={errors.fromDisplayName}
-                        placeholder="Baylor at RC Deck Co"
+                        placeholder="Alex at Metro Sign & Wrap Co."
                       />
                       <Field
                         id="sendingPrefix"
@@ -803,7 +803,7 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
                         value={values.sendingPrefix}
                         onChange={(v) => updateField('sendingPrefix', v)}
                         error={errors.sendingPrefix}
-                        placeholder="estimates@mail.yourdomain.com"
+                        placeholder="estimates@mail.yourshop.com"
                       />
                     </div>
                   </div>
@@ -980,7 +980,7 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
                               Drag and drop a .csv file here, or choose from your device
                             </p>
                             <p className="mt-1 text-xs text-[var(--ink-muted)]">
-                              Columns like Name, Email, Project, Amount work best.
+                              Columns like First Name, Email, Project work best.
                             </p>
                             <button
                               type="button"
@@ -1118,7 +1118,7 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
                       label="Email Signature (optional)"
                       value={values.emailSignature}
                       onChange={(v) => updateField('emailSignature', v)}
-                      placeholder={'Best,\nBaylor Reed\nRC Deck Co · (503) 555-0192'}
+                      placeholder={'Best,\nAlex Rivera\nMetro Sign & Wrap Co. · (503) 555-0192'}
                       rows={3}
                     />
 

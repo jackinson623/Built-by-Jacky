@@ -1,6 +1,6 @@
 /**
- * Pure helpers for QuoteBack Worker URL normalization, SPA routing,
- * client-side CSV parsing (2MB / 500-row cap), and /onboard validation.
+ * Pure helpers for Quote Checkin worker URL normalization, SPA routing,
+ * YouTube embed parsing, client-side CSV parsing (2MB / 500-row cap), and /onboard validation.
  */
 
 export type AppRoute = 'home' | 'onboard' | 'privacy';
@@ -72,6 +72,36 @@ export function resolveAppRoute(pathname: string): AppRoute {
   if (clean === '/onboard') return 'onboard';
   if (clean === '/privacy') return 'privacy';
   return 'home';
+}
+
+/**
+ * Extracts a clean YouTube embed URL from watch, share (youtu.be), or embed links.
+ * Returns empty string if unset or unsupported.
+ */
+export function getYouTubeEmbedUrl(raw?: string | null): string {
+  if (!raw || typeof raw !== 'string') return '';
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  try {
+    const parsed = new URL(trimmed);
+    const host = parsed.hostname.replace(/^www\./i, '').toLowerCase();
+    let videoId = '';
+    if (host === 'youtu.be') {
+      videoId = parsed.pathname.split('/').filter(Boolean)[0] ?? '';
+    } else if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
+      if (parsed.pathname === '/watch') {
+        videoId = parsed.searchParams.get('v') ?? '';
+      } else if (parsed.pathname.startsWith('/embed/')) {
+        videoId = parsed.pathname.split('/embed/')[1]?.split('/')[0] ?? '';
+      } else if (parsed.pathname.startsWith('/shorts/')) {
+        videoId = parsed.pathname.split('/shorts/')[1]?.split('/')[0] ?? '';
+      }
+    }
+    if (!/^[a-zA-Z0-9_-]{6,20}$/.test(videoId)) return '';
+    return `https://www.youtube-nocookie.com/embed/${videoId}?rel=0&modestbranding=1`;
+  } catch {
+    return '';
+  }
 }
 
 /**
@@ -256,7 +286,7 @@ export function createInitialOnboardValues(businessName = ''): OnboardFormValues
     domainRegistrar: 'Cloudflare',
     dnsPreference: 'Send me DNS records to paste',
     fromDisplayName: businessName ? `Team at ${businessName}` : '',
-    sendingPrefix: 'estimates@mail.yourdomain.com',
+    sendingPrefix: 'estimates@mail.yourshop.com',
     websitePlatform: 'WordPress',
     quoteTools: ['Gmail / Outlook + PDF'],
     trackingMethod: 'BCC/Forward quotes',

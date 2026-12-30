@@ -14,6 +14,7 @@ import { QuoteRecoverySection } from './components/QuoteRecoverySection';
 import { RegistrationMotif } from './components/RegistrationMotif';
 import { WorkGallery } from './components/WorkGallery';
 import {
+  FAQ_ITEMS,
   PROCESS_STEPS,
   PROJECTS,
   type ProjectCaseStudy,
@@ -23,7 +24,8 @@ import { getActiveSectionId } from './utils/scrollNav';
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
 
-const HERO_CLOUD_IMAGE = '/assets/aistudio/Silver_Linings_in_a_Stormy_Sky_09a3f9ef.png';
+const HERO_CLOUD_IMAGE = '/assets/optimized/hero-clouds.webp';
+const OG_HERO_IMAGE = '/assets/optimized/og-hero.jpg';
 const HERO_VEIL_BLUR_IMAGE = '/assets/aistudio/hero_veil_blur.jpg';
 const HEADER_HEIGHT = 76;
 const VEIL_IN_MS = 480;
@@ -36,7 +38,7 @@ export default function App() {
   const smootherRef = useRef<ScrollSmoother | null>(null);
   const navLockRef = useRef<string | null>(null);
   const veilTimersRef = useRef<number[]>([]);
-  const activeSectionRef = useRef<string>('recovery-system');
+  const activeSectionRef = useRef<string>('how-it-works');
   const lastProgressRef = useRef<number>(-1);
   const scrollMetricsRef = useRef<{
     scrollable: number;
@@ -49,7 +51,7 @@ export default function App() {
   );
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [selectedShotIndex, setSelectedShotIndex] = useState<number>(0);
-  const [activeSection, setActiveSection] = useState<string>('recovery-system');
+  const [activeSection, setActiveSection] = useState<string>('how-it-works');
   const [prefilledGoal, setPrefilledGoal] = useState('');
   const [smootherReady, setSmootherReady] = useState(false);
   const [veilVisible, setVeilVisible] = useState(false);
@@ -202,11 +204,11 @@ export default function App() {
         },
       });
 
-      // Slow cinematic dissolve-in across compact bands (exact same curve, fraction of GPU memory)
+      // Crisp subtle scroll-linked lift across below-the-fold sections (keeps content legible)
       gsap.utils.toArray<HTMLElement>('.cinematic-section').forEach((el) => {
         gsap.fromTo(
           el,
-          { opacity: 0.04, y: 40 },
+          { opacity: 0.6, y: 20 },
           {
             opacity: 1,
             y: 0,
@@ -214,8 +216,8 @@ export default function App() {
             force3D: true,
             scrollTrigger: {
               trigger: el,
-              start: 'top 96%',
-              end: 'top 30%',
+              start: 'top 95%',
+              end: 'top 60%',
               scrub: true,
             },
           },
@@ -262,11 +264,11 @@ export default function App() {
     };
   }, [clearVeilTimers]);
 
-  // Keep canonical, og:url, and social preview images accurate on any pages.dev or custom domain
+  // Keep canonical, og:url, robots, and social preview images accurate on any pages.dev or custom domain
   useEffect(() => {
     const origin = window.location.origin;
     const canonicalUrl = `${origin}${window.location.pathname}`;
-    const absoluteImageUrl = `${origin}${HERO_CLOUD_IMAGE}`;
+    const absoluteImageUrl = `${origin}${OG_HERO_IMAGE}`;
 
     let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonical) {
@@ -286,10 +288,18 @@ export default function App() {
       tag.content = content;
     };
 
+    setMeta(
+      'meta[name="robots"]',
+      'name',
+      'robots',
+      route === 'onboard'
+        ? 'noindex, nofollow'
+        : 'index, follow, max-image-preview:large, max-snippet:-1',
+    );
     setMeta('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
     setMeta('meta[property="og:image"]', 'property', 'og:image', absoluteImageUrl);
     setMeta('meta[name="twitter:image"]', 'name', 'twitter:image', absoluteImageUrl);
-  }, []);
+  }, [route]);
 
   // Slow cinematic crossfade veil for TOC / nav jumps (lands cleanly at section top)
   const navigateTo = useCallback(
@@ -315,7 +325,7 @@ export default function App() {
       const targetY = computeTargetY();
       if (targetY === null) return;
 
-      const lockSection = id === 'top' ? 'recovery-system' : id;
+      const lockSection = id === 'top' ? 'how-it-works' : id;
       navLockRef.current = lockSection;
       activeSectionRef.current = lockSection;
       setActiveSection(lockSection);
@@ -464,21 +474,21 @@ export default function App() {
                 </h1>
 
                 <div className="hero-enter mt-8 flex flex-col gap-7 sm:mt-10 sm:flex-row sm:items-end sm:justify-between">
-                  <p className="max-w-[50ch] text-base sm:text-lg leading-relaxed text-[#e8ebf0]">
-                    I set up automated, polite follow-up systems for sign and wrap shops — reviving stalled proofs and silent estimates without ad spend.
+                  <p className="max-w-[54ch] text-base sm:text-lg leading-relaxed text-[#e8ebf0]">
+                    I set up automated, polite follow-up systems for sign and vehicle wrap shops — reviving quiet quotes stuck in proofing or budget approval, with zero ad spend.
                   </p>
 
                   <div className="flex flex-wrap items-center gap-5 shrink-0">
                     <button
                       type="button"
-                      onClick={() => navigateTo('recovery-system')}
+                      onClick={() => navigateTo('how-it-works')}
                       className="btn-jab btn-jab-light px-6 py-3.5 text-sm"
                     >
                       See How It Works
                     </button>
                     <button
                       type="button"
-                      onClick={() => navigateTo('work')}
+                      onClick={() => navigateTo('selected-work')}
                       className="studio-link text-sm font-semibold text-[#e8ebf0] hover:text-[var(--signal)] transition-colors cursor-pointer"
                     >
                       View Web &amp; App Work
@@ -489,96 +499,122 @@ export default function App() {
               </div>
             </section>
 
-            {/* SCENE 02 — The Quote Recovery System (Sign & Wrap Shops) */}
-            <QuoteRecoverySection onAskAboutSystem={scrollToContact} />
+            <div className="studio-editorial">
+              {/* SCENE 02 — Quote Checkin (Sign & Vehicle Wrap Shops) */}
+              <QuoteRecoverySection onAskAboutSystem={scrollToContact} />
 
-            {/* SCENE 03 — Non-linear White Gallery Exhibition (Hawthorne Detailer, Skill-Chain, Kettler Acoustics) */}
-            <WorkGallery projects={PROJECTS} onOpenProject={openProject} />
+              {/* SCENE 03 — Asymmetric Gallery Exhibition (Hawthorne Detailer, Skill-Chain, Kettler Acoustics) */}
+              <WorkGallery projects={PROJECTS} onOpenProject={openProject} />
 
-            {/* SCENE 02C — Kettler Acoustics Interactive Before / After Comparator */}
-            <section
-              id="comparator"
-              aria-label="Before and after website comparison"
-              className="scroll-mt-20 border-y border-[var(--obsidian-rule)] bg-[var(--obsidian)] text-[var(--obsidian-ink)]"
-            >
-              <div className="cinematic-section mx-auto max-w-[1440px] px-5 py-20 sm:px-8 lg:px-12 lg:py-24 will-change-[opacity,transform]">
-                <div className="mb-10 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-                  <div>
-                    <p className="font-mono-spec text-xs uppercase tracking-[0.14em] text-[var(--signal)]">
-                      Before &amp; After
+              {/* SCENE 04 — Interactive Before / After Comparator */}
+              <section
+                id="comparator"
+                aria-label="Before and after website comparison"
+                className="scroll-mt-20 border-t border-[#e4e4e1] bg-[#ffffff] text-[#111111]"
+              >
+                <div className="cinematic-section mx-auto max-w-[1360px] px-5 py-24 sm:px-8 lg:px-12 lg:py-28 will-change-[opacity,transform]">
+                  <div className="mb-12 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
+                    <div className="lg:col-span-5">
+                      <p className="text-sm font-medium text-[#5f5f5d]">Before &amp; after</p>
+                      <h2 className="mt-4 text-3xl sm:text-[2.75rem] font-medium tracking-[-0.025em] leading-[1.08] text-[#111111]">
+                        See the difference side by side.
+                      </h2>
+                    </div>
+                    <p className="lg:col-span-5 lg:col-start-8 text-[15px] sm:text-base leading-[1.6] text-[#5f5f5d]">
+                      Compare a typical cluttered quote-gated site against a clear, conversion-focused rebuild.
                     </p>
-                    <h2 className="mt-2 font-display text-3xl sm:text-5xl font-bold tracking-[-0.035em] leading-[1.03] text-[var(--obsidian-ink)]">
-                      See the{' '}
-                      <span className="font-editorial italic font-normal text-[var(--signal)]">
-                        shift
-                      </span>{' '}
-                      side by side.
-                    </h2>
                   </div>
-                  <p className="max-w-[40ch] text-sm sm:text-base leading-relaxed text-[var(--obsidian-muted)]">
-                    Compare a typical cluttered quote-gated site against a clear, conversion-focused rebuild.
-                  </p>
+                  <MockupComparator onRequestMockup={scrollToContact} />
                 </div>
-                <MockupComparator onRequestMockup={scrollToContact} />
-              </div>
-            </section>
+              </section>
 
-            {/* SCENE 03 — 4-Step Process (restored before Contact) */}
-            <section
-              id="process"
-              className="scroll-mt-20 bg-[var(--canvas)] text-[var(--ink)]"
-            >
-              <div className="cinematic-section mx-auto max-w-[1440px] px-5 py-24 sm:px-8 lg:px-12 lg:py-28 will-change-[opacity,transform]">
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-                  <h2 className="font-display text-4xl sm:text-5xl font-bold tracking-[-0.035em] leading-[1.02] text-[var(--ink)]">
-                    From link to{' '}
-                    <span className="font-editorial italic font-normal text-[var(--accent)]">
-                      launch
-                    </span>
-                    .
-                  </h2>
-                  <p className="max-w-[38ch] text-sm sm:text-base text-[var(--ink-muted)]">
-                    Direct with Jacky Tan—no account managers, no retainers.
-                  </p>
-                </div>
+              {/* SCENE 05 — 4-Step Process Ledger */}
+              <section
+                id="process"
+                className="scroll-mt-20 border-t border-[#e4e4e1] bg-[#f5f5f4] text-[#111111]"
+              >
+                <div className="cinematic-section mx-auto max-w-[1360px] px-5 py-24 sm:px-8 lg:px-12 lg:py-28 will-change-[opacity,transform]">
+                  <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
+                    <div className="lg:col-span-5">
+                      <p className="text-sm font-medium text-[#5f5f5d]">How a build runs</p>
+                      <h2 className="mt-4 text-3xl sm:text-[2.75rem] font-medium tracking-[-0.025em] leading-[1.08] text-[#111111]">
+                        From link to launch.
+                      </h2>
+                    </div>
+                    <p className="lg:col-span-5 lg:col-start-8 text-[15px] sm:text-base leading-[1.6] text-[#5f5f5d]">
+                      Direct with Jacky Tan — no account managers, no retainers.
+                    </p>
+                  </div>
 
-                <div className="mt-14 grid grid-cols-1 gap-10 border-t border-[var(--rule)] pt-10 md:grid-cols-2 lg:grid-cols-4">
-                  {PROCESS_STEPS.map((step) => (
-                    <div key={step.number} className="flex flex-col">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-display text-5xl sm:text-6xl font-extrabold tracking-[-0.04em] text-[var(--ink)] tabular-nums">
+                  <ol className="mt-14 divide-y divide-[#dededa] border-y border-[#dededa]">
+                    {PROCESS_STEPS.map((step) => (
+                      <li
+                        key={step.number}
+                        className="grid grid-cols-1 gap-3 py-7 sm:grid-cols-12 sm:items-baseline sm:gap-6"
+                      >
+                        <span className="sm:col-span-1 text-sm tabular-nums text-[#787875]">
                           {step.number}
                         </span>
-                        <RegistrationMotif
-                          variant="corner"
-                          strokeColor="rgba(17,19,17,0.22)"
-                          accentColor="var(--accent)"
-                        />
-                      </div>
-                      <h3 className="mt-5 font-display text-xl font-bold tracking-[-0.02em] text-[var(--ink)]">
-                        {step.title}
-                      </h3>
-                      <p className="mt-2.5 text-sm leading-relaxed text-[var(--ink-muted)]">
-                        {step.description}
-                      </p>
-                      <span className="mt-auto pt-5 font-mono-spec text-xs font-medium text-[var(--accent)]">
-                        {step.duration}
-                      </span>
-                    </div>
-                  ))}
+                        <h3 className="sm:col-span-3 text-lg font-medium tracking-[-0.02em] text-[#111111]">
+                          {step.title}
+                        </h3>
+                        <p className="sm:col-span-6 text-[15px] leading-[1.6] text-[#5f5f5d]">
+                          {step.description}
+                        </p>
+                        <span className="sm:col-span-2 sm:text-right text-sm text-[#787875]">
+                          {step.duration}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
                 </div>
-              </div>
-            </section>
+              </section>
 
-            {/* SCENE 04 — Contact */}
-            <div className="bg-[var(--surface-elevated)] border-t border-[var(--rule)]">
-              <div className="cinematic-section will-change-[opacity,transform]">
-                <ContactSection prefilledGoal={prefilledGoal} />
+              {/* SCENE 05B — Common questions (visible AEO answers matching FAQPage schema) */}
+              <section
+                id="faq"
+                aria-label="Frequently asked questions"
+                className="scroll-mt-20 border-t border-[#e4e4e1] bg-[#ffffff] text-[#111111]"
+              >
+                <div className="cinematic-section mx-auto max-w-[1360px] px-5 py-20 sm:px-8 lg:px-12 lg:py-24 will-change-[opacity,transform]">
+                  <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-12">
+                    <div className="lg:col-span-4">
+                      <p className="text-sm font-medium text-[#5f5f5d]">Common questions</p>
+                      <h2 className="mt-4 text-3xl sm:text-[2.25rem] font-medium tracking-[-0.025em] leading-[1.1] text-[#111111]">
+                        Straight answers.
+                      </h2>
+                    </div>
+
+                    <div className="lg:col-span-7 lg:col-start-6">
+                      <dl className="divide-y divide-[#e4e4e1] border-y border-[#e4e4e1]">
+                        {FAQ_ITEMS.map((item) => (
+                          <div key={item.question} className="py-6">
+                            <dt className="text-[15px] sm:text-base font-medium tracking-[-0.015em] text-[#111111]">
+                              {item.question}
+                            </dt>
+                            <dd className="mt-2 max-w-[62ch] text-[15px] leading-[1.65] text-[#5f5f5d]">
+                              {item.answer}
+                            </dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              {/* SCENE 06 — Contact */}
+              <div className="border-t border-[#e4e4e1] bg-[#ffffff]">
+                <div className="cinematic-section will-change-[opacity,transform]">
+                  <ContactSection prefilledGoal={prefilledGoal} />
+                </div>
               </div>
             </div>
           </main>
 
-          <Footer onNavigate={navigateTo} onNavigateRoute={navigateRoute} />
+          <div className="studio-editorial">
+            <Footer onNavigate={navigateTo} onNavigateRoute={navigateRoute} />
+          </div>
         </div>
       </div>
 

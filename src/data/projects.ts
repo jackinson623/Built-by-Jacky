@@ -30,21 +30,21 @@ export interface ProjectCaseStudy {
 
 export const HAWTHORNE_SCREENSHOTS: ProjectScreenshot[] = [
   {
-    src: '/assets/aistudio/image_50bde856.png',
+    src: '/assets/optimized/hawthorne-hero.webp',
     label: 'Bay 4 Hero',
     caption:
       'Moody SE Portland studio photography paired with bold-plus-outline display type ("Make your car look brand new.") and direct booking CTAs.',
     alt: 'Hawthorne Detailer homepage showing a dark Porsche 911 in a concrete detailing bay with headline Make your car look brand new, Book a session and See pricing buttons.',
   },
   {
-    src: '/assets/aistudio/image_48513502.png',
+    src: '/assets/optimized/hawthorne-packages.webp',
     label: 'Service Packages',
     caption:
       'Fixed-scope detailing menu with vehicle-size switching (Coupe / Sedan, SUV / Crossover, Truck / Full-Size Van), itemized scope lists, and upfront pricing.',
     alt: 'Hawthorne Detailer fixed-scope packages screen displaying Essential Wash and Decontam at $245, Interior Restoration at $340, and One-Stage Enhancement at $680 with vehicle size selector.',
   },
   {
-    src: '/assets/aistudio/image_f1730240.png',
+    src: '/assets/optimized/hawthorne-reviews.webp',
     label: 'Client Reviews',
     caption:
       'Filterable archive of 8 Portland client notes (4.88 / 5) sorted by Paint Correction, Ceramic Coating, Interior, and Mobile service.',
@@ -54,21 +54,21 @@ export const HAWTHORNE_SCREENSHOTS: ProjectScreenshot[] = [
 
 export const KETTLER_SCREENSHOTS: ProjectScreenshot[] = [
   {
-    src: '/assets/aistudio/image_903f6c11.png',
+    src: '/assets/optimized/kettler-hero.webp',
     label: 'Editorial Hero',
     caption:
       'Architectural photography, italic serif contrast ("Quiet rooms, built in solid wood"), and a direct call to action into the room decay calculator.',
     alt: 'Kettler Acoustics homepage showing an atmospheric timber studio room, headline Quiet rooms built in solid wood, Open Room Tool button, and dark quick-link footer strip.',
   },
   {
-    src: '/assets/aistudio/image_159de523.png',
+    src: '/assets/optimized/kettler-lineup.webp',
     label: 'Core Panel Lineup',
     caption:
       'Structured product grid featuring NRC ratings, category filter tabs, and transparent prices for absorbers, oak diffusers, and corner traps.',
     alt: 'Kettler Acoustics core lineup page displaying Broadband Wall Absorber, QRD-7 Solid Oak Diffuser, and Chamfered Corner Trap with pricing and category filters.',
   },
   {
-    src: '/assets/aistudio/image_2fa8d493.png',
+    src: '/assets/optimized/kettler-calculator.webp',
     label: 'Room Decay Calculator',
     caption:
       'Interactive Sabine/Eyring planning tool modeling room dimensions across six octave bands—showing untreated decay (0.81s) drop to treated target (0.39s).',
@@ -78,14 +78,14 @@ export const KETTLER_SCREENSHOTS: ProjectScreenshot[] = [
 
 export const SKILL_CHAIN_SCREENSHOTS: ProjectScreenshot[] = [
   {
-    src: '/assets/aistudio/image_417242fb.png',
+    src: '/assets/optimized/skill-chain-wheel.webp',
     label: 'Adaptive Wheel',
     caption:
       '5-slot combo sequence builder paired with a weighted wheel separating skills from transitions, per-move Too easy / Too hard recalibration, Undo/Reset controls, and plain-text copy export.',
     alt: 'Skill Chain web app showing a circular adaptive wheel for Parallettes and a 5-part calisthenics combo sequence from Planche to L-Sit.',
   },
   {
-    src: '/assets/aistudio/image_5b446c9b.png',
+    src: '/assets/optimized/skill-chain-onboarding.webp',
     label: 'Strength Onboarding',
     caption:
       '6-step strength intake using clean geometric pose diagrams (Not yet through Full) and a max-rep slider with quick presets.',
@@ -227,5 +227,38 @@ export const PROCESS_STEPS = [
     duration: '1–2 weeks',
     description:
       'Fast, responsive, cleanly built site ready to convert.',
+  },
+];
+
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+export const FAQ_ITEMS: FaqItem[] = [
+  {
+    question: 'What is Quote Checkin?',
+    answer:
+      'Quote Checkin is an automated, plain-text follow-up system built for sign and vehicle wrap shops to revive open quotes stuck in proofing, permitting, or budget approval — without extra ad spend.',
+  },
+  {
+    question: 'Do I have to share Gmail, QuickBooks, or GoDaddy passwords?',
+    answer:
+      'No. Quote Checkin sends from a verified DNS subdomain under your shop name and only needs a minimal quote list (first name, email, and project) via CSV or BCC.',
+  },
+  {
+    question: 'What happens when a customer replies to a check-in email?',
+    answer:
+      'The follow-up sequence stops automatically the moment a customer responds, and their reply is forwarded straight to your inbox so you can close the job personally.',
+  },
+  {
+    question: 'Do you also build websites and web apps?',
+    answer:
+      'Yes. Alongside Quote Checkin, Jacky Tan designs and ships fast conversion websites and custom web apps such as Hawthorne Detailer, Skill-Chain, and Kettler Acoustics.',
+  },
+  {
+    question: 'How does pricing work?',
+    answer:
+      'There are no bloated software seats or fake countdown offers. Send your shop details or website link by email or the contact form, and scope and pricing are discussed directly with Jacky.',
   },
 ];

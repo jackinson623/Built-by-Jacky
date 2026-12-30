@@ -120,24 +120,25 @@ export function MockupComparator({ onRequestMockup }: MockupComparatorProps) {
 
   return (
     <div className="w-full">
-      {/* Industry switcher + view presets */}
-      <div className="mb-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      {/* Flat architectural underline tabs instead of glossy pill buttons */}
+      <div className="mb-6 flex flex-col gap-4 border-b border-[#e4e4e1] pb-4 sm:flex-row sm:items-center sm:justify-between">
         <div
-          className="flex flex-wrap items-center gap-2 self-start"
+          className="flex flex-wrap items-center gap-6"
           role="group"
           aria-label="Choose example industry"
         >
           {(Object.keys(INDUSTRY_PRESETS) as IndustryKey[]).map((key) => {
             const item = INDUSTRY_PRESETS[key];
+            const active = industry === key;
             return (
               <button
                 key={key}
                 type="button"
                 onClick={() => setIndustry(key)}
-                className={`btn-jab px-4 py-2 text-xs ${
-                  industry === key
-                    ? 'btn-jab-signal'
-                    : 'btn-jab-outline-dark'
+                className={`relative pb-1 text-sm transition-colors cursor-pointer ${
+                  active
+                    ? 'font-medium text-[#111111] after:absolute after:inset-x-0 after:-bottom-[17px] after:h-[1.5px] after:bg-[#111111]'
+                    : 'text-[#787875] hover:text-[#111111]'
                 }`}
               >
                 {item.label}
@@ -147,24 +148,28 @@ export function MockupComparator({ onRequestMockup }: MockupComparatorProps) {
         </div>
 
         <div
-          className="flex flex-wrap items-center gap-2 self-start lg:self-auto"
+          className="flex flex-wrap items-center gap-5 text-sm"
           role="group"
           aria-label="Mockup view preset"
         >
           <button
             type="button"
             onClick={() => setSplit(92)}
-            className={`btn-jab px-4 py-2 text-xs ${
-              split >= 78 ? 'btn-jab-light' : 'btn-jab-outline-dark'
+            className={`cursor-pointer transition-colors ${
+              split >= 78
+                ? 'font-medium text-[#111111] underline underline-offset-4'
+                : 'text-[#787875] hover:text-[#111111]'
             }`}
           >
-            After: Redesigned
+            After
           </button>
           <button
             type="button"
             onClick={() => setSplit(57)}
-            className={`btn-jab px-4 py-2 text-xs ${
-              split > 24 && split < 78 ? 'btn-jab-light' : 'btn-jab-outline-dark'
+            className={`cursor-pointer transition-colors ${
+              split > 24 && split < 78
+                ? 'font-medium text-[#111111] underline underline-offset-4'
+                : 'text-[#787875] hover:text-[#111111]'
             }`}
           >
             Split
@@ -172,109 +177,111 @@ export function MockupComparator({ onRequestMockup }: MockupComparatorProps) {
           <button
             type="button"
             onClick={() => setSplit(10)}
-            className={`btn-jab px-4 py-2 text-xs ${
-              split <= 24 ? 'btn-jab-light' : 'btn-jab-outline-dark'
+            className={`cursor-pointer transition-colors ${
+              split <= 24
+                ? 'font-medium text-[#111111] underline underline-offset-4'
+                : 'text-[#787875] hover:text-[#111111]'
             }`}
           >
-            Before: Typical Site
+            Before
           </button>
         </div>
       </div>
 
-      {/* Interactive comparison viewport */}
-      <div className="relative h-[410px] sm:h-[450px] w-full overflow-hidden rounded-[var(--radius-stage)] border border-[var(--obsidian-rule)] select-none bg-[var(--obsidian-surface)]">
+      {/* Sharp architectural comparison frame */}
+      <div className="relative h-[410px] sm:h-[450px] w-full overflow-hidden rounded-[4px] border border-[#e0e0dc] select-none bg-[#ffffff]">
         {/* Base layer: Redesigned homepage mockup (AFTER - left) */}
-        <div className="absolute inset-0 flex flex-col bg-[var(--surface-elevated)] text-[var(--ink)] p-6 sm:p-10">
-          <div className="flex items-center justify-between border-b border-[var(--rule)] pb-4 text-xs">
-            <span className="font-display text-sm font-bold tracking-[-0.02em]">
+        <div className="absolute inset-0 flex flex-col bg-[#fafaf9] text-[#111111] p-6 sm:p-10">
+          <div className="flex items-center justify-between border-b border-[#e4e4e1] pb-4 text-xs">
+            <span className="text-sm font-medium tracking-[-0.02em] text-[#111111]">
               {preset.brand}
             </span>
-            <div className="hidden sm:flex items-center gap-6 text-[var(--ink-muted)]">
+            <div className="hidden sm:flex items-center gap-6 text-[#5f5f5d]">
               {preset.nav.map((link) => (
                 <span key={link}>{link}</span>
               ))}
             </div>
-            <span className="font-semibold text-[var(--accent)]">{preset.cartLabel}</span>
+            <span className="font-medium text-[#111111]">{preset.cartLabel}</span>
           </div>
 
           <div className="grid flex-1 grid-cols-1 sm:grid-cols-12 gap-6 items-center py-6">
             <div className="sm:col-span-7">
-              <p className="font-mono-spec text-xs text-[var(--accent)]">{preset.afterKicker}</p>
-              <h4 className="mt-2 font-display text-2xl sm:text-4xl font-bold tracking-[-0.035em] leading-[1.04] text-[var(--ink)]">
+              <p className="text-xs text-[#787875]">{preset.afterKicker}</p>
+              <h4 className="mt-2.5 text-2xl sm:text-4xl font-medium tracking-[-0.03em] leading-[1.06] text-[#111111]">
                 {preset.afterHeadline}
               </h4>
-              <p className="mt-3 max-w-md text-xs sm:text-sm text-[var(--ink-muted)] leading-relaxed">
+              <p className="mt-3 max-w-md text-xs sm:text-sm text-[#5f5f5d] leading-relaxed">
                 {preset.afterSub}
               </p>
-              <div className="mt-5 flex flex-wrap items-center gap-5">
-                <span className="inline-flex items-center gap-2 rounded-full bg-[var(--obsidian)] px-4 py-2.5 text-xs font-semibold text-[var(--obsidian-ink)]">
+              <div className="mt-6 flex flex-wrap items-center gap-5">
+                <span className="inline-flex items-center gap-2 rounded-[4px] bg-[#111111] px-4 py-2.5 text-xs font-medium text-white">
                   {preset.afterCta}
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ArrowRight className="h-3.5 w-3.5 stroke-[1.75]" aria-hidden="true" />
                 </span>
-                <span className="text-xs font-semibold text-[var(--ink-muted)] underline underline-offset-4">
+                <span className="text-xs font-medium text-[#5f5f5d] underline underline-offset-4">
                   {preset.afterLink}
                 </span>
               </div>
             </div>
 
-            <div className="hidden sm:flex sm:col-span-5 h-full max-h-[240px] flex-col justify-between rounded-[var(--radius-stage)] bg-[var(--canvas)] p-5 border border-[var(--rule)]">
-              <div className="flex justify-between text-xs font-mono-spec text-[var(--ink-muted)]">
+            <div className="hidden sm:flex sm:col-span-5 h-full max-h-[240px] flex-col justify-between rounded-[4px] bg-[#ffffff] p-5 border border-[#e4e4e1]">
+              <div className="flex justify-between text-xs text-[#787875]">
                 <span>{preset.cardTopLeft}</span>
-                <span>{preset.cardTopRight}</span>
+                <span className="tabular-nums">{preset.cardTopRight}</span>
               </div>
               <div>
-                <div className="text-sm font-bold text-[var(--ink)]">{preset.cardTitle}</div>
-                <div className="mt-1 text-xs text-[var(--ink-muted)]">{preset.cardSub}</div>
+                <div className="text-sm font-medium text-[#111111]">{preset.cardTitle}</div>
+                <div className="mt-1 text-xs text-[#5f5f5d]">{preset.cardSub}</div>
               </div>
-              <div className="border-t border-[var(--rule)] pt-3 flex justify-between text-xs">
-                <span className="text-[var(--ink-muted)]">{preset.cardBottomLeft}</span>
-                <span className="font-semibold text-[var(--accent)]">{preset.cardBottomRight}</span>
+              <div className="border-t border-[#e4e4e1] pt-3 flex justify-between text-xs">
+                <span className="text-[#5f5f5d]">{preset.cardBottomLeft}</span>
+                <span className="font-medium text-[#111111]">{preset.cardBottomRight}</span>
               </div>
             </div>
           </div>
 
-          <div className="border-t border-[var(--rule)] pt-3 flex items-center justify-between text-[11px] font-mono-spec text-[var(--ink-muted)]">
-            <span>After: Clear offer · 1 primary action</span>
+          <div className="border-t border-[#e4e4e1] pt-3 flex items-center justify-between text-xs text-[#787875]">
+            <span>After: clear offer and one primary action</span>
             <span>{preset.label}</span>
           </div>
         </div>
 
         {/* Overlay layer: Typical outdated site (BEFORE - right) */}
         <div
-          className="absolute inset-0 bg-[#1c1e1c] text-[#d5d8d2] p-6 sm:p-10 flex flex-col justify-between"
+          className="absolute inset-0 bg-[#1a1a1a] text-[#d6d6d2] p-6 sm:p-10 flex flex-col justify-between"
           style={{
             clipPath: `inset(0 0 0 ${split}%)`,
           }}
         >
           <div className="flex flex-col items-end text-right">
-            <div className="flex w-full items-center justify-between border-b border-[#343934] pb-3 text-[11px] text-[#959b94]">
+            <div className="flex w-full items-center justify-between border-b border-white/10 pb-3 text-[11px] text-[#9b9b97]">
               <span>Login</span>
-              <span className="uppercase tracking-widest truncate pl-4">{preset.beforeNav}</span>
+              <span className="truncate pl-4">{preset.beforeNav}</span>
             </div>
 
-            <div className="mt-8 rounded-[var(--radius-stage)] border border-[#3a403a] bg-[#141614] p-5 text-center w-full max-w-sm">
-              <p className="text-xs text-[#959b94]">{preset.beforePopupLabel}</p>
-              <p className="mt-2 font-display text-lg font-semibold text-[#eceee9]">
+            <div className="mt-8 rounded-[4px] border border-white/10 bg-[#121212] p-5 text-center w-full max-w-sm">
+              <p className="text-xs text-[#9b9b97]">{preset.beforePopupLabel}</p>
+              <p className="mt-2 text-lg font-medium text-[#ecece9]">
                 {preset.beforePopupTitle}
               </p>
               <div className="mt-3 flex gap-2">
-                <div className="flex h-8 flex-1 items-center rounded-[4px] border border-[#444a44] bg-[#202320] px-2.5 text-[11px] text-[#80867f]">
+                <div className="flex h-8 flex-1 items-center rounded-[3px] border border-white/15 bg-[#1e1e1e] px-2.5 text-[11px] text-[#8a8a86]">
                   Enter email...
                 </div>
-                <div className="flex h-8 w-16 items-center justify-center rounded-[4px] bg-[#454b45] text-[11px] font-medium text-[#eceee9]">
+                <div className="flex h-8 w-16 items-center justify-center rounded-[3px] bg-[#3f3f3c] text-[11px] font-medium text-[#ecece9]">
                   Join
                 </div>
               </div>
             </div>
 
             <div className="mt-6 max-w-sm">
-              <p className="text-lg font-medium text-[#a0a59f] leading-snug">
+              <p className="text-lg font-normal text-[#a5a5a0] leading-snug">
                 {preset.beforeHeading}
               </p>
-              <p className="mt-2 text-xs text-[#80867f] leading-relaxed">
+              <p className="mt-2 text-xs text-[#888884] leading-relaxed">
                 {preset.beforeCopy}
               </p>
-              <div className="mt-4 flex justify-end gap-3 text-[11px] text-[#8d938c]">
+              <div className="mt-4 flex justify-end gap-3 text-[11px] text-[#969692]">
                 {preset.beforeLinks.map((lnk) => (
                   <span key={lnk} className="underline">
                     {lnk}
@@ -284,19 +291,19 @@ export function MockupComparator({ onRequestMockup }: MockupComparatorProps) {
             </div>
           </div>
 
-          <div className="border-t border-[#343934] pt-3 flex items-center justify-end text-[11px] font-mono-spec text-[#a0a59f]">
-            <span>Before: Buried CTA · Low contrast</span>
+          <div className="border-t border-white/10 pt-3 flex items-center justify-end text-xs text-[#a5a5a0]">
+            <span>Before: buried action and weak hierarchy</span>
           </div>
         </div>
 
-        {/* Draggable chartreuse handle */}
+        {/* Neutral hairline divider handle */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 bottom-0 z-10 w-[2px] bg-[var(--signal)]"
+          className="pointer-events-none absolute top-0 bottom-0 z-10 w-[1.5px] bg-[#111111]"
           style={{ left: `${split}%` }}
         >
-          <div className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-[var(--signal)] text-[var(--signal-ink)] shadow-lg">
-            <GripVertical className="h-4 w-4" />
+          <div className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full border border-[#d6d6d1] bg-white text-[#111111] shadow-sm">
+            <GripVertical className="h-4 w-4 stroke-[1.75]" />
           </div>
         </div>
 
@@ -311,18 +318,18 @@ export function MockupComparator({ onRequestMockup }: MockupComparatorProps) {
         />
       </div>
 
-      {/* Single quiet action link beneath the comparator stage */}
+      {/* Quiet caption + underlined link */}
       <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-        <p className="text-sm text-[var(--obsidian-muted)]">
+        <p className="text-sm text-[#5f5f5d]">
           Drag across the divider to compare a cluttered legacy layout against a focused first draft.
         </p>
         <button
           type="button"
           onClick={() => onRequestMockup(preset.label)}
-          className="studio-link text-sm font-semibold text-[var(--signal)] cursor-pointer"
+          className="studio-link-plain text-sm font-medium text-[#111111] cursor-pointer"
         >
           Request a free {preset.label.toLowerCase()} mockup
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          <ArrowRight className="h-4 w-4 stroke-[1.75]" aria-hidden="true" />
         </button>
       </div>
     </div>

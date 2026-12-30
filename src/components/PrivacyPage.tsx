@@ -18,7 +18,7 @@ const POLICY_SECTIONS = [
   },
   {
     title: 'How your data is used',
-    body: 'Client information and uploaded past-quote lists are used solely to design your website, configure your Quote Checkin lead replies and estimate follow-ups, and respond to your inquiries. Your data belongs strictly to you and is never sold, rented, or shared with third-party advertisers or data brokers.',
+    body: 'Client information and uploaded past-quote lists are used solely to design your website, configure your Quote Checkin lead replies and estimate follow-ups, and respond to your inquiries. Your data stays 100% owned by you and is never sold or shared.',
   },
   {
     title: 'Past-quote contact standards',

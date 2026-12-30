@@ -35,6 +35,7 @@
   --font-display: "Archivo", ui-sans-serif, system-ui, sans-serif;
   --font-serif: "Fraunces", ui-serif, Georgia, serif;
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-studio: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
@@ -57,6 +58,45 @@
     outline: 2px solid var(--signal);
     outline-offset: 2px;
   }
+}
+
+/* Scoped neutral editorial studio system for everything below the hero */
+.studio-editorial {
+  font-family: var(--font-studio);
+  --studio-bg: #ffffff;
+  --studio-paper: #f5f5f4;
+  --studio-ink: #111111;
+  --studio-muted: #5f5f5d;
+  --studio-subtle: #787875;
+  --studio-rule: #e4e4e1;
+  --studio-dark: #111111;
+  --studio-dark-muted: #a1a19d;
+}
+
+.studio-editorial h2,
+.studio-editorial h3,
+.studio-editorial h4 {
+  font-family: var(--font-studio);
+  text-wrap: balance;
+}
+
+.studio-editorial :focus-visible {
+  outline: 2px solid #111111;
+  outline-offset: 2px;
+}
+
+.studio-editorial .studio-link-plain {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 2px;
+  transition: opacity 0.18s ease;
+}
+
+.studio-editorial .studio-link-plain:hover {
+  opacity: 0.65;
 }
 
 .font-display {

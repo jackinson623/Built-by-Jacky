@@ -1,2 +1,25 @@
 User-agent: *
 Allow: /
+Disallow: /onboard
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /onboard
+
+User-agent: GPTBot
+Allow: /
+Disallow: /onboard
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /onboard
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /onboard
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /onboard
+
+Sitemap: https://jackytan.me/sitemap.xml

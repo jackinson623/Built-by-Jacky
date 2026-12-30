@@ -4,6 +4,7 @@ import {
   MAX_CSV_BYTES,
   MAX_CSV_ROWS,
   createInitialOnboardValues,
+  getYouTubeEmbedUrl,
   normalizeWorkerUrl,
   parseQuotesCsv,
   resolveAppRoute,
@@ -31,19 +32,32 @@ test('resolveAppRoute handles /onboard, /privacy, trailing slashes, and home fal
 
 test('parseQuotesCsv parses quoted fields and counts data rows accurately', () => {
   const csv = [
-    'Name,Email,Project,Amount',
-    '"Smith, Jordan",jordan@example.com,"Cedar deck, 16x20","$14,500"',
-    'Alex Chen,alex@example.com,Covered patio,$9800',
+    'First Name,Email,Project,Amount',
+    '"Smith, Jordan",jordan@example.com,"Sprinter van wrap, full","$5,800"',
+    'Alex Chen,alex@example.com,Storefront channel letters,$9800',
     ',,,',
   ].join('\n');
 
   const res = parseQuotesCsv(csv);
   assert.equal(res.ok, true);
-  assert.deepEqual(res.headers, ['Name', 'Email', 'Project', 'Amount']);
+  assert.deepEqual(res.headers, ['First Name', 'Email', 'Project', 'Amount']);
   assert.equal(res.rowCount, 2);
   assert.equal(res.truncated, false);
   assert.equal(res.rows[0][0], 'Smith, Jordan');
-  assert.equal(res.rows[0][2], 'Cedar deck, 16x20');
+  assert.equal(res.rows[0][2], 'Sprinter van wrap, full');
+});
+
+test('getYouTubeEmbedUrl parses watch, short, and embed links safely', () => {
+  assert.equal(getYouTubeEmbedUrl(''), '');
+  assert.equal(getYouTubeEmbedUrl('https://example.com/video'), '');
+  assert.equal(
+    getYouTubeEmbedUrl('https://www.youtube.com/watch?v=dQw4w9WgXcQ'),
+    'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&modestbranding=1',
+  );
+  assert.equal(
+    getYouTubeEmbedUrl('https://youtu.be/dQw4w9WgXcQ'),
+    'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?rel=0&modestbranding=1',
+  );
 });
 
 test('parseQuotesCsv enforces 2MB limit, 500-row cap, and unclosed quotes', () => {
@@ -70,12 +84,12 @@ test('validateOnboardStep validates business details and compliance checkbox', (
 
   const validStep0 = {
     ...blank,
-    businessName: 'RC Deck Co',
-    contactNameTitle: 'Baylor Reed, Owner',
-    alertEmail: 'baylor@rcdeckco.com',
+    businessName: 'Metro Sign & Wrap Co.',
+    contactNameTitle: 'Alex Rivera, Owner',
+    alertEmail: 'alex@metrosignwrap.com',
     businessPhone: '503-555-0192',
     serviceAreas: 'Portland, Lake Oswego',
-    coreProjectsAndPrice: 'Composite & cedar decks ($12k–$35k)',
+    coreProjectsAndPrice: 'Sprinter van wraps, storefront channel letters ($3.5k–$22k)',
   };
   assert.deepEqual(validateOnboardStep(0, validStep0), {});
 
