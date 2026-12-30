@@ -9,7 +9,7 @@ import { getYouTubeEmbedUrl } from '../utils/quoteback';
  *
  * Neither a <video> stream nor a YouTube <iframe> is loaded until a visitor clicks Play.
  */
-export const DEMO_VIDEO_URL = '';
+export const DEMO_VIDEO_URL = 'https://www.youtube-nocookie.com/embed/Js6X3IZTHl8?rel=0';
 
 /**
  * Optional lightweight poster image (e.g. "/assets/optimized/demo-poster.webp").
@@ -71,9 +71,18 @@ export function QuoteRecoverySection({ onAskAboutSystem }: QuoteRecoverySectionP
     if (!trimmedUrl || isNativeVideo) return null;
     const base = getYouTubeEmbedUrl(trimmedUrl);
     if (!base) return null;
-    const privacyUrl = base.replace('https://www.youtube.com/', 'https://www.youtube-nocookie.com/');
-    const sep = privacyUrl.includes('?') ? '&' : '?';
-    return `${privacyUrl}${sep}autoplay=1&rel=0&modestbranding=1`;
+    try {
+      const parsed = new URL(base);
+      parsed.hostname = 'www.youtube-nocookie.com';
+      parsed.searchParams.set('rel', '0');
+      parsed.searchParams.set('autoplay', '1');
+      parsed.searchParams.delete('modestbranding');
+      return parsed.toString();
+    } catch {
+      const privacyUrl = base.replace('https://www.youtube.com/', 'https://www.youtube-nocookie.com/');
+      const sep = privacyUrl.includes('?') ? '&' : '?';
+      return `${privacyUrl}${sep}rel=0&autoplay=1`;
+    }
   }, [trimmedUrl, isNativeVideo]);
 
   const hasPlayableVideo = Boolean(isNativeVideo ? trimmedUrl : youTubeEmbedUrl);
@@ -140,7 +149,7 @@ export function QuoteRecoverySection({ onAskAboutSystem }: QuoteRecoverySectionP
               ) : (
                 <iframe
                   src={youTubeEmbedUrl!}
-                  title="Quote Checkin 45-second walkthrough"
+                  title="Quote Checkin 55-second walkthrough"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
                   className="h-full w-full border-0"
@@ -150,14 +159,14 @@ export function QuoteRecoverySection({ onAskAboutSystem }: QuoteRecoverySectionP
               <button
                 type="button"
                 onClick={() => setIsPlaying(true)}
-                aria-label="Play Quote Checkin 45-second walkthrough"
+                aria-label="Play Quote Checkin 55-second walkthrough"
                 className="group relative flex h-full w-full flex-col items-center justify-center px-6 text-center text-[#f5f5f4] cursor-pointer"
               >
                 {DEMO_VIDEO_POSTER && (
                   <>
                     <img
                       src={DEMO_VIDEO_POSTER}
-                      alt="Preview frame of the Quote Checkin 45-second walkthrough"
+                      alt="Preview frame of the Quote Checkin 55-second walkthrough"
                       loading="lazy"
                       decoding="async"
                       className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.015]"
@@ -173,7 +182,7 @@ export function QuoteRecoverySection({ onAskAboutSystem }: QuoteRecoverySectionP
                     <Play className="ml-0.5 h-6 w-6 sm:h-7 sm:w-7 stroke-[1.5]" aria-hidden="true" />
                   </div>
                   <p className="mt-6 text-lg sm:text-2xl font-medium tracking-[-0.02em] text-[#f5f5f4]">
-                    Play 45-second walkthrough
+                    Play 55-second walkthrough
                   </p>
                   <p className="mt-2 text-xs sm:text-sm text-[#d4d4d0]">
                     Loads only when you press play
@@ -186,7 +195,7 @@ export function QuoteRecoverySection({ onAskAboutSystem }: QuoteRecoverySectionP
                   <Play className="ml-0.5 h-5 w-5 sm:h-6 sm:w-6 stroke-[1.5]" aria-hidden="true" />
                 </div>
                 <p className="mt-7 text-xl sm:text-[1.75rem] font-medium tracking-[-0.025em] text-[#f5f5f4]">
-                  45-second live walkthrough — coming shortly
+                  55-second live walkthrough — coming shortly
                 </p>
                 <p className="mt-2.5 max-w-[44ch] text-sm leading-relaxed text-[#a1a19d]">
                   Watch how a sign and wrap shop uploads a stalled-quote CSV, runs plain-text check-ins, and stops automatically on reply.
