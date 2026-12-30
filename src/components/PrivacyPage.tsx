@@ -32,19 +32,19 @@ const POLICY_SECTIONS = [
 
 export function PrivacyPage({ onNavigateHome }: PrivacyPageProps) {
   return (
-    <div className="min-h-screen bg-[var(--obsidian)] text-[var(--obsidian-ink)] flex flex-col">
-      <header className="border-b border-[var(--obsidian-rule)] bg-[var(--obsidian)]/95">
-        <div className="mx-auto flex max-w-[960px] items-center justify-between gap-4 px-5 py-5 sm:px-8">
+    <div className="studio-editorial min-h-screen bg-[#ffffff] text-[#111111] flex flex-col">
+      <header className="border-b border-[#e4e4e1] bg-[#ffffff]">
+        <div className="mx-auto flex max-w-[860px] items-center justify-between gap-4 px-5 py-5 sm:px-8">
           <a
             href="/"
             onClick={(e) => {
               e.preventDefault();
               onNavigateHome();
             }}
-            className="inline-flex items-center gap-3 text-[var(--obsidian-ink)] hover:text-[var(--signal)] transition-colors"
+            className="inline-flex items-center gap-3 text-[#111111] hover:opacity-70 transition-opacity"
           >
-            <JTMonogram size={34} variant="dark" />
-            <span className="font-display text-sm font-bold tracking-[-0.02em]">
+            <JTMonogram size={30} variant="light" />
+            <span className="text-sm font-medium tracking-[-0.015em]">
               Built by Jacky
             </span>
           </a>
@@ -55,75 +55,67 @@ export function PrivacyPage({ onNavigateHome }: PrivacyPageProps) {
               e.preventDefault();
               onNavigateHome();
             }}
-            className="btn-jab btn-jab-outline-dark px-4 py-2 text-xs"
+            className="studio-link-plain text-xs font-medium text-[#111111]"
           >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <ArrowLeft className="h-3.5 w-3.5 stroke-[1.75]" aria-hidden="true" />
             Back to site
           </a>
         </div>
       </header>
 
-      <main className="flex-1 bg-[var(--surface-elevated)] text-[var(--ink)]">
-        <div className="mx-auto max-w-[820px] px-5 py-16 sm:px-8 sm:py-24">
-          <p className="font-mono-spec text-xs uppercase tracking-[0.14em] text-[var(--accent)]">
-            Privacy Policy
-          </p>
-          <h1 className="mt-3 font-display text-4xl sm:text-5xl font-bold tracking-[-0.035em] leading-[1.04] text-[var(--ink)]">
-            Simple, client-owned{' '}
-            <span className="font-editorial italic font-normal text-[var(--accent)]">
-              privacy
-            </span>
-            .
+      <main className="flex-1">
+        <div className="mx-auto max-w-[860px] px-5 py-16 sm:px-8 sm:py-24">
+          <p className="text-sm font-medium text-[#5f5f5d]">Privacy policy</p>
+          <h1 className="mt-3 text-4xl sm:text-[2.75rem] font-medium tracking-[-0.025em] leading-[1.08] text-[#111111]">
+            Simple, client-owned privacy.
           </h1>
-          <p className="mt-4 max-w-[60ch] text-base leading-relaxed text-[var(--ink-muted)]">
-            Every contact list and project detail you share with Built by Jacky stays strictly yours—never sold, never shared.
+          <p className="mt-4 max-w-[58ch] text-[15px] leading-[1.65] text-[#5f5f5d]">
+            Every contact list and project detail you share with Built by Jacky stays strictly yours — never sold, never shared.
           </p>
 
-          <div className="mt-12 divide-y divide-[var(--rule)] border-y border-[var(--rule)]">
+          <ol className="mt-12 divide-y divide-[#e4e4e1] border-y border-[#e4e4e1]">
             {POLICY_SECTIONS.map((section, idx) => (
-              <section key={section.title} className="py-7 sm:py-8">
-                <div className="flex items-baseline gap-3">
-                  <span className="font-mono-spec text-xs text-[var(--accent)]">
-                    0{idx + 1}
-                  </span>
-                  <h2 className="font-display text-xl sm:text-2xl font-bold tracking-[-0.025em] text-[var(--ink)]">
+              <li key={section.title} className="grid grid-cols-1 gap-2 py-8 sm:grid-cols-12 sm:gap-6">
+                <span className="sm:col-span-1 text-sm tabular-nums text-[#787875] pt-0.5">
+                  0{idx + 1}
+                </span>
+                <div className="sm:col-span-11">
+                  <h2 className="text-lg font-medium tracking-[-0.02em] text-[#111111]">
                     {section.title}
                   </h2>
+                  <p className="mt-2.5 max-w-[64ch] text-[15px] leading-[1.65] text-[#5f5f5d]">
+                    {section.body}
+                  </p>
                 </div>
-                <p className="mt-3 max-w-[66ch] pl-7 text-sm sm:text-base leading-relaxed text-[var(--ink-muted)]">
-                  {section.body}
-                </p>
-              </section>
+              </li>
             ))}
-          </div>
+          </ol>
 
-          <div className="mt-10 rounded-[var(--radius-stage)] border border-[var(--rule)] bg-[var(--canvas)] p-6 sm:p-8">
-            <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-[var(--ink)]">
+          <div className="mt-12 bg-[#f5f5f4] p-7 sm:p-9 rounded-[4px]">
+            <h2 className="text-base font-medium tracking-[-0.015em] text-[#111111]">
               Questions or data removal?
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[var(--ink-muted)]">
+            <p className="mt-2 text-sm leading-relaxed text-[#5f5f5d]">
               Email{' '}
               <a
                 href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Privacy / data request')}`}
-                className="font-semibold text-[var(--accent)] underline underline-offset-4 hover:text-[var(--obsidian)]"
+                className="font-medium text-[#111111] underline underline-offset-4 hover:opacity-65 transition-opacity"
               >
                 {CONTACT_EMAIL}
               </a>{' '}
               and I will take care of it directly.
             </p>
-            <p className="mt-4 font-mono-spec text-[11px] text-[var(--ink-muted)]">
-              Last updated: December 2026
-            </p>
+            <p className="mt-4 text-xs text-[#787875]">Last updated: December 2026</p>
           </div>
         </div>
       </main>
 
-      <footer className="bg-black text-[#8d96a1] border-t border-white/10">
-        <div className="mx-auto flex max-w-[960px] flex-wrap items-center justify-between gap-4 px-5 py-4 sm:px-8 text-[11px]">
-          <span className="font-display font-bold text-white">Built by Jacky</span>
+      <footer className="bg-[#111111] text-[#f5f5f4]">
+        <div className="mx-auto flex max-w-[860px] flex-wrap items-center justify-between gap-4 px-5 py-6 sm:px-8 text-xs">
+          <span className="font-medium">Built by Jacky</span>
           <a
             href={`mailto:${CONTACT_EMAIL}`}
-            className="hover:text-[var(--signal)] transition-colors"
+            className="text-[#a1a19d] hover:text-white transition-colors"
           >
             {CONTACT_EMAIL}
           </a>
