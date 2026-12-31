@@ -17,12 +17,12 @@ test('validateInquiry flags empty and malformed fields', () => {
   assert.ok(errors.goal);
 });
 
-test('validateInquiry accepts valid mockup requests', () => {
+test('validateInquiry accepts valid sprint inquiries', () => {
   const errors = validateInquiry({
     name: 'Maya Lin',
     email: 'maya@atelier.co',
-    siteOrHandle: '@atelier_co',
-    goal: 'Need a cleaner mobile hero and booking CTA.',
+    siteOrHandle: 'Metro Wrap Co',
+    goal: 'Looking to reactivate about 40 stalled van wrap quotes.',
   });
 
   assert.equal(isInquiryValid(errors), true);

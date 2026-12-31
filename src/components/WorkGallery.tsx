@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useState } from 'react';
 import type { ProjectCaseStudy } from '../data/projects';
 import { formatSlideCounter, stepSlideIndex } from '../utils/galleryNav';
@@ -30,7 +30,7 @@ function CrossfadePlate({
     <button
       type="button"
       onClick={() => onOpen(activeIndex)}
-      aria-label={`Open ${project.title} case study at ${activeShot.label}`}
+      aria-label={`Open ${project.title} details at ${activeShot.label}`}
       className="group block w-full overflow-hidden rounded-[4px] border border-[#e2e2de] bg-[#141414] text-left cursor-pointer"
     >
       <div className={`relative ${aspectClass} w-full overflow-hidden`}>
@@ -67,7 +67,6 @@ interface ContactStripProps {
   activeIndex: number;
   onSelect: (index: number) => void;
   columnsClass?: string;
-  compact?: boolean;
 }
 
 function ContactStrip({
@@ -75,7 +74,6 @@ function ContactStrip({
   activeIndex,
   onSelect,
   columnsClass = 'grid-cols-3',
-  compact = false,
 }: ContactStripProps) {
   return (
     <div
@@ -112,17 +110,6 @@ function ContactStrip({
                 className="h-full w-full object-cover object-top"
               />
             </div>
-            {!compact && (
-              <span
-                className={`truncate text-xs leading-none transition-colors ${
-                  isActive
-                    ? 'font-medium text-[#111111]'
-                    : 'text-[#787875] group-hover:text-[#111111]'
-                }`}
-              >
-                {shot.label}
-              </span>
-            )}
           </button>
         );
       })}
@@ -135,312 +122,122 @@ export function WorkGallery({ projects, onOpenProject }: WorkGalleryProps) {
     Object.fromEntries(projects.map((p) => [p.id, 0])),
   );
 
-  const featured = projects[0];
-  const secondaryLeft = projects[1];
-  const secondaryRight = projects[2];
-
   const setSlide = (projectId: string, index: number) => {
     setActiveSlides((prev) => ({ ...prev, [projectId]: index }));
   };
 
-  const stepSlide = (project: ProjectCaseStudy, delta: number) => {
-    setActiveSlides((prev) => {
-      const current = prev[project.id] ?? 0;
-      return {
-        ...prev,
-        [project.id]: stepSlideIndex(current, delta, project.screenshots.length),
-      };
-    });
-  };
+  if (projects.length === 0) return null;
 
-  if (!featured) return null;
-
-  const featuredIdx = activeSlides[featured.id] ?? 0;
-  const featuredShot = featured.screenshots[featuredIdx] ?? featured.screenshots[0];
-
-  const leftIdx = secondaryLeft ? (activeSlides[secondaryLeft.id] ?? 0) : 0;
-  const rightIdx = secondaryRight ? (activeSlides[secondaryRight.id] ?? 0) : 0;
+  const skillProject = projects.find((p) => p.id === 'skill-chain') ?? projects[1];
+  const kettlerProject = projects.find((p) => p.id === 'kettler-acoustics') ?? projects[0];
+  const displayed = [kettlerProject, skillProject].filter(Boolean) as ProjectCaseStudy[];
 
   return (
     <section
       id="selected-work"
+      aria-label="Selected Builds"
       className="relative scroll-mt-20 border-t border-[#e4e4e1] bg-[#f5f5f4] text-[#111111] [contain:layout_style]"
     >
-      <div className="relative z-10 mx-auto max-w-[1360px] px-5 pt-24 pb-24 sm:px-8 lg:px-12 lg:pt-32 lg:pb-32">
-        {/* Clean editorial header + unboxed prominent bridge statement */}
-        <div className="cinematic-section grid grid-cols-1 gap-8 border-b border-[#dededa] pb-12 lg:grid-cols-12 lg:items-end will-change-[opacity,transform]">
-          <div className="lg:col-span-5">
-            <p className="text-sm font-medium text-[#5f5f5d]">Selected web &amp; app work</p>
-            <h2 className="mt-4 text-4xl sm:text-[3.25rem] font-medium tracking-[-0.025em] leading-[1.06] text-[#111111]">
-              Websites and apps.
+      <div className="relative z-10 mx-auto max-w-[1360px] px-5 py-20 sm:px-8 lg:px-12 lg:py-24">
+        <div className="cinematic-section flex flex-col gap-3 border-b border-[#dededa] pb-10 sm:flex-row sm:items-end sm:justify-between will-change-[opacity,transform]">
+          <div>
+            <p className="text-sm font-medium text-[#5f5f5d]">Built by Jacky</p>
+            <h2 className="mt-2 text-2xl sm:text-[2rem] font-medium tracking-[-0.025em] leading-[1.1] text-[#111111]">
+              Selected Builds
             </h2>
           </div>
-
-          <div className="lg:col-span-6 lg:col-start-7">
-            <p className="text-lg sm:text-[1.3rem] font-normal tracking-[-0.015em] leading-[1.45] text-[#111111]">
-              Alongside Quote Checkin systems, I build fast conversion websites and custom web apps — proof of the engineering behind the tools.
-            </p>
-            <p className="mt-3 text-sm text-[#787875]">
-              01–0{projects.length} · Select any thumbnail to preview screens
-            </p>
-          </div>
+          <p className="max-w-[44ch] text-sm leading-relaxed text-[#5f5f5d]">
+            Quiet proof of the engineering behind Quote Checkin — other shipped software and web builds.
+          </p>
         </div>
 
-        {/* TIER 1 — Horizontal flagship spread: 01 Hawthorne Detailer */}
-        <article className="cinematic-section py-14 lg:py-20 will-change-[opacity,transform]">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-stretch lg:gap-12">
-            <div className="lg:col-span-7">
-              <CrossfadePlate
-                project={featured}
-                activeIndex={featuredIdx}
-                aspectClass="aspect-[1474/1123]"
-                onOpen={(shotIdx) => onOpenProject(featured.id, shotIdx)}
-              />
-            </div>
+        <div className="mt-12 grid grid-cols-1 gap-14 lg:grid-cols-12 lg:items-start lg:gap-12">
+          {displayed.map((project, index) => {
+            const slideIdx = activeSlides[project.id] ?? 0;
+            const isKettler = project.id === 'kettler-acoustics';
+            const colSpan = isKettler ? 'lg:col-span-7' : 'lg:col-span-5';
+            const aspectClass = isKettler ? 'aspect-[16/10]' : 'aspect-[1680/1135]';
+            const columnsClass = project.screenshots.length >= 3 ? 'grid-cols-3' : 'grid-cols-2';
+            const stripWidth = project.screenshots.length >= 3 ? 'w-56 sm:w-64' : 'w-40 sm:w-44';
 
-            <div className="flex flex-col justify-between gap-8 lg:col-span-5">
-              <div>
-                <p className="text-sm text-[#5f5f5d] tabular-nums">
-                  {featured.index} — {featured.kindLabel}, {featured.year}
-                </p>
+            return (
+              <article key={project.id} className={`cinematic-section ${colSpan} will-change-[opacity,transform]`}>
+                <CrossfadePlate
+                  project={project}
+                  activeIndex={slideIdx}
+                  aspectClass={aspectClass}
+                  containIndexes={isKettler ? [2] : []}
+                  onOpen={(shotIdx) => onOpenProject(project.id, shotIdx)}
+                />
 
-                <h3 className="mt-3 text-3xl sm:text-[2.5rem] font-medium tracking-[-0.03em] leading-[1.08] text-[#111111]">
-                  <button
-                    type="button"
-                    onClick={() => onOpenProject(featured.id, featuredIdx)}
-                    className="text-left transition-opacity hover:opacity-70 cursor-pointer"
-                  >
-                    {featured.title}
-                  </button>
-                </h3>
-
-                <p className="mt-4 max-w-[44ch] text-[15px] leading-[1.65] text-[#5f5f5d]">
-                  {featured.summary}
-                </p>
-
-                <p className="mt-4 text-xs leading-relaxed text-[#787875]">
-                  <span className="font-medium text-[#111111]">{featuredShot.label}:</span>{' '}
-                  {featuredShot.caption}
-                </p>
-              </div>
-
-              <div className="space-y-6">
-                <div>
-                  <div className="mb-3 flex items-center justify-between gap-3">
-                    <span className="text-xs text-[#787875] tabular-nums">
-                      {formatSlideCounter(featuredIdx, featured.screenshots.length)}
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => stepSlide(featured, -1)}
-                        aria-label={`Previous ${featured.title} screen`}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#d6d6d1] text-[#111111] transition-colors hover:border-[#111111] cursor-pointer"
-                      >
-                        <ArrowLeft className="h-3.5 w-3.5 stroke-[1.75]" aria-hidden="true" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => stepSlide(featured, 1)}
-                        aria-label={`Next ${featured.title} screen`}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-[4px] border border-[#d6d6d1] text-[#111111] transition-colors hover:border-[#111111] cursor-pointer"
-                      >
-                        <ArrowRight className="h-3.5 w-3.5 stroke-[1.75]" aria-hidden="true" />
-                      </button>
-                    </div>
+                <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
+                  <div className={`${stripWidth} shrink-0`}>
+                    <ContactStrip
+                      project={project}
+                      activeIndex={slideIdx}
+                      onSelect={(idx) => setSlide(project.id, idx)}
+                      columnsClass={columnsClass}
+                    />
                   </div>
-
-                  <ContactStrip
-                    project={featured}
-                    activeIndex={featuredIdx}
-                    onSelect={(idx) => setSlide(featured.id, idx)}
-                    columnsClass="grid-cols-3"
-                  />
-                </div>
-
-                <div className="flex flex-wrap items-center gap-6 border-t border-[#dededa] pt-6">
-                  <button
-                    type="button"
-                    onClick={() => onOpenProject(featured.id, featuredIdx)}
-                    className="inline-flex items-center gap-2 rounded-[4px] bg-[#111111] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#2b2b2b] cursor-pointer"
-                  >
-                    Open study
-                    <ArrowRight className="h-4 w-4 stroke-[1.75]" aria-hidden="true" />
-                  </button>
-
-                  {featured.liveUrl && (
-                    <a
-                      href={featured.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="studio-link-plain text-sm font-medium text-[#111111]"
-                    >
-                      {featured.liveUrl.replace(/^https?:\/\//, '')}
-                      <ArrowUpRight className="h-3.5 w-3.5 stroke-[1.75]" aria-hidden="true" />
-                    </a>
-                  )}
-                </div>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        {/* TIER 2 — Asymmetric split duo: 02 Skill-Chain & 03 Kettler Acoustics */}
-        {(secondaryLeft || secondaryRight) && (
-          <div className="border-t border-[#dededa] pt-16 lg:pt-24">
-            <div className="grid grid-cols-1 gap-16 lg:grid-cols-12 lg:items-start lg:gap-12">
-              {secondaryLeft && (
-                <article className="cinematic-section lg:col-span-5 lg:mt-16 will-change-[opacity,transform]">
-                  <CrossfadePlate
-                    project={secondaryLeft}
-                    activeIndex={leftIdx}
-                    aspectClass="aspect-[1680/1135]"
-                    onOpen={(shotIdx) => onOpenProject(secondaryLeft.id, shotIdx)}
-                  />
-
-                  <div className="mt-4 flex items-end justify-between gap-4">
-                    <div className="w-40 sm:w-44 shrink-0">
-                      <ContactStrip
-                        project={secondaryLeft}
-                        activeIndex={leftIdx}
-                        onSelect={(idx) => setSlide(secondaryLeft.id, idx)}
-                        columnsClass="grid-cols-2"
-                        compact
-                      />
-                    </div>
-                    <div className="text-right min-w-0">
-                      <p className="text-xs text-[#787875] tabular-nums">
-                        {formatSlideCounter(leftIdx, secondaryLeft.screenshots.length)}
-                      </p>
-                      <p className="text-xs font-medium text-[#111111] truncate">
-                        {secondaryLeft.screenshots[leftIdx]?.label}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="mt-6 border-t border-[#dededa] pt-6">
-                    <p className="text-sm text-[#5f5f5d] tabular-nums">
-                      {secondaryLeft.index} — {secondaryLeft.kindLabel}, {secondaryLeft.year}
+                  <div className="text-right min-w-0">
+                    <p className="text-xs text-[#787875] tabular-nums">
+                      {formatSlideCounter(slideIdx, project.screenshots.length)}
                     </p>
+                    <p className="text-xs font-medium text-[#111111] truncate">
+                      {project.screenshots[slideIdx]?.label}
+                    </p>
+                  </div>
+                </div>
 
-                    <h3 className="mt-2.5 text-3xl font-medium tracking-[-0.03em] leading-[1.1] text-[#111111]">
+                <div className="mt-5 border-t border-[#dededa] pt-5 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+                  <div className="max-w-md">
+                    <p className="text-xs text-[#5f5f5d] tabular-nums">
+                      0{index + 1} — {project.kindLabel}, {project.year}
+                    </p>
+                    <h3 className="mt-1.5 text-2xl font-medium tracking-[-0.025em] leading-[1.12] text-[#111111]">
                       <button
                         type="button"
-                        onClick={() => onOpenProject(secondaryLeft.id, leftIdx)}
+                        onClick={() => onOpenProject(project.id, slideIdx)}
                         className="text-left transition-opacity hover:opacity-70 cursor-pointer"
                       >
-                        {secondaryLeft.title}
+                        {project.title}
                       </button>
                     </h3>
-
-                    <p className="mt-3 text-[15px] leading-[1.6] text-[#5f5f5d]">
-                      {secondaryLeft.summary}
+                    <p className="mt-2 text-sm leading-[1.6] text-[#5f5f5d]">
+                      {project.summary}
                     </p>
+                  </div>
 
-                    <div className="mt-6 flex flex-wrap items-center gap-6">
-                      <button
-                        type="button"
-                        onClick={() => onOpenProject(secondaryLeft.id, leftIdx)}
-                        className="inline-flex items-center gap-2 rounded-[4px] bg-[#111111] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#2b2b2b] cursor-pointer"
+                  <div className="flex flex-wrap items-center gap-5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => onOpenProject(project.id, slideIdx)}
+                      className="inline-flex items-center gap-2 rounded-[4px] bg-[#111111] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#2b2b2b] cursor-pointer"
+                    >
+                      View build
+                      <ArrowRight className="h-3.5 w-3.5 stroke-[1.75]" aria-hidden="true" />
+                    </button>
+                    {project.liveUrl && (
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="studio-link-plain text-xs font-medium text-[#111111]"
                       >
-                        Open study
-                        <ArrowRight className="h-4 w-4 stroke-[1.75]" aria-hidden="true" />
-                      </button>
-                      {secondaryLeft.liveUrl && (
-                        <a
-                          href={secondaryLeft.liveUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="studio-link-plain text-sm font-medium text-[#111111]"
-                        >
-                          {secondaryLeft.liveUrl.replace(/^https?:\/\//, '')}
-                          <ArrowUpRight className="h-3.5 w-3.5 stroke-[1.75]" aria-hidden="true" />
-                        </a>
-                      )}
-                    </div>
+                        {project.liveUrl.replace(/^https?:\/\//, '')}
+                        <ArrowUpRight className="h-3.5 w-3.5 stroke-[1.75]" aria-hidden="true" />
+                      </a>
+                    )}
                   </div>
-                </article>
-              )}
-
-              {secondaryRight && (
-                <article className="cinematic-section lg:col-span-7 will-change-[opacity,transform]">
-                  <CrossfadePlate
-                    project={secondaryRight}
-                    activeIndex={rightIdx}
-                    aspectClass="aspect-[16/10]"
-                    containIndexes={[2]}
-                    onOpen={(shotIdx) => onOpenProject(secondaryRight.id, shotIdx)}
-                  />
-
-                  <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-6">
-                    <div className="w-60 sm:w-72 shrink-0">
-                      <ContactStrip
-                        project={secondaryRight}
-                        activeIndex={rightIdx}
-                        onSelect={(idx) => setSlide(secondaryRight.id, idx)}
-                        columnsClass="grid-cols-3"
-                        compact
-                      />
-                    </div>
-                    <div className="sm:text-right min-w-0">
-                      <p className="text-xs text-[#787875] tabular-nums">
-                        {formatSlideCounter(rightIdx, secondaryRight.screenshots.length)}
-                      </p>
-                      <p className="text-xs font-medium text-[#111111] truncate">
-                        {secondaryRight.screenshots[rightIdx]?.label}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="mt-6 border-t border-[#dededa] pt-6 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-                    <div className="max-w-lg">
-                      <p className="text-sm text-[#5f5f5d] tabular-nums">
-                        {secondaryRight.index} — {secondaryRight.kindLabel}, {secondaryRight.year}
-                      </p>
-
-                      <h3 className="mt-2.5 text-3xl font-medium tracking-[-0.03em] leading-[1.1] text-[#111111]">
-                        <button
-                          type="button"
-                          onClick={() => onOpenProject(secondaryRight.id, rightIdx)}
-                          className="text-left transition-opacity hover:opacity-70 cursor-pointer"
-                        >
-                          {secondaryRight.title}
-                        </button>
-                      </h3>
-
-                      <p className="mt-3 text-[15px] leading-[1.6] text-[#5f5f5d]">
-                        {secondaryRight.summary}
-                      </p>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-6 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => onOpenProject(secondaryRight.id, rightIdx)}
-                        className="inline-flex items-center gap-2 rounded-[4px] bg-[#111111] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#2b2b2b] cursor-pointer"
-                      >
-                        Open study
-                        <ArrowRight className="h-4 w-4 stroke-[1.75]" aria-hidden="true" />
-                      </button>
-                      {secondaryRight.liveUrl && (
-                        <a
-                          href={secondaryRight.liveUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="studio-link-plain text-sm font-medium text-[#111111]"
-                        >
-                          {secondaryRight.liveUrl.replace(/^https?:\/\//, '')}
-                          <ArrowUpRight className="h-3.5 w-3.5 stroke-[1.75]" aria-hidden="true" />
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                </article>
-              )}
-            </div>
-          </div>
-        )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
       </div>
     </section>
   );
 }
+
+// Keep unused export check clean — stepSlideIndex available for future keyboard nav
+void stepSlideIndex;

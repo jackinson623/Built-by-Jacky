@@ -24,36 +24,36 @@ interface QuoteRecoverySectionProps {
 const RECOVERY_STEPS = [
   {
     number: '01',
-    title: 'Load stalled quotes',
+    title: 'Send your 45–60 day backlog',
     description:
-      'First name, email, and project only — no Gmail, QuickBooks, or GoDaddy passwords ever.',
+      'A simple CSV with First Name, Email, Project, and Amount from shopVOX, CoreBridge, QuickBooks, or Excel — no passwords ever.',
   },
   {
     number: '02',
-    title: 'Polite automated check-ins',
+    title: 'Plain-text check-ins under your shop name',
     description:
-      "Short plain-text emails send from a verified subdomain under your shop's name.",
+      'Short human-sounding emails send from a verified shop subdomain, or from our verified Quote Checkin domain with zero DNS setup.',
   },
   {
     number: '03',
-    title: 'Smart stop on reply',
+    title: 'Stops automatically on reply',
     description:
-      'Follow-ups pause automatically the second a customer answers and forward the reply straight to you.',
+      'Follow-ups shut off the moment a customer writes back and forward their reply straight to your inbox so you can close the job.',
   },
 ];
 
 const TRUST_ITEMS = [
   {
     title: 'No passwords required',
-    detail: 'Verified DNS subdomain with minimal CSV or BCC intake.',
+    detail: '2–3 DNS records, restricted delegate invite, or zero-DNS Quote Checkin domain.',
   },
   {
     title: 'Stops automatically on reply',
-    detail: 'Zero robotic follow-ups after a customer writes back.',
+    detail: 'Includes required shop street address footer and clean opt-out handling.',
   },
   {
-    title: 'Weekly pipeline snapshot',
-    detail: 'Quotes Worked, Replies Revived, and Est. Pipeline Recovered.',
+    title: 'One-time sprint, not software',
+    detail: 'No monthly software seats or long-term retainers — just your 45–60 day backlog worked.',
   },
 ];
 
@@ -97,12 +97,12 @@ export function QuoteRecoverySection({ onAskAboutSystem }: QuoteRecoverySectionP
         {/* Editorial introduction + unboxed 3-step index */}
         <div className="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-5">
-            <p className="text-sm font-medium text-[#5f5f5d]">Quote Checkin</p>
+            <p className="text-sm font-medium text-[#5f5f5d]">Quote Checkin · 45–60 Day Sprint</p>
             <h2 className="mt-4 text-4xl sm:text-[3.25rem] font-medium tracking-[-0.025em] leading-[1.06] text-[#111111]">
               Quiet estimates, followed up like a person.
             </h2>
             <p className="mt-6 max-w-[38ch] text-[15px] sm:text-base leading-[1.65] text-[#5f5f5d]">
-              Built for sign and vehicle wrap shops sitting on a 60-day backlog of proofs waiting on approvals, permits, or budgets.
+              A focused backlog reactivation sprint for sign and vehicle wrap shops sitting on 45–60 days of unclosed quotes waiting on proofs, permits, or budgets.
             </p>
           </div>
 
@@ -221,14 +221,14 @@ export function QuoteRecoverySection({ onAskAboutSystem }: QuoteRecoverySectionP
           {/* Quiet closing line */}
           <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
             <p className="text-sm text-[#5f5f5d]">
-              No retainers or bloated software seats — scope and pricing are discussed over email.
+              One-time 45–60 day reactivation sprint — no monthly software pitch, scope discussed over email.
             </p>
             <button
               type="button"
-              onClick={() => onAskAboutSystem('Quote Checkin for sign / vehicle wrap shop')}
+              onClick={() => onAskAboutSystem('Quote Checkin backlog reactivation sprint')}
               className="studio-link-plain text-sm font-medium text-[#111111] cursor-pointer"
             >
-              Ask about Quote Checkin
+              Ask about the sprint
               <ArrowRight className="h-4 w-4 stroke-[1.75]" aria-hidden="true" />
             </button>
           </div>

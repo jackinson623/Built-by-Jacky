@@ -10,19 +10,19 @@ const CONTACT_EMAIL = 'jacky@jackytan.me';
 const POLICY_SECTIONS = [
   {
     title: 'What I collect',
-    body: 'When you submit a contact inquiry or a private client kickoff form, I collect only the business details you intentionally share—such as your name, reply email, phone number, website URL, project details, DNS setup preference, and any optional past-quote CSV file you choose to upload.',
+    body: 'When you submit a contact inquiry or a private Quote Checkin kickoff form, I collect only the shop details you intentionally share—such as your business name, owner name, reply email, shop street address (used strictly in your email footer for CAN-SPAM compliance), DNS setup preference, do-not-contact exclusions, and any optional past-quote CSV file you choose to upload.',
   },
   {
     title: 'What I never ask for',
-    body: 'I never collect registrar passwords, hosting logins, or payment card numbers through this website or the onboarding flow. Domain verification is handled strictly through DNS records or delegated access that stays under your control.',
+    body: 'I never collect registrar passwords, Gmail or shop-software logins, or payment card numbers through this website or the onboarding flow. Sending setup is handled strictly through DNS records, a restricted delegate invite, or the verified Quote Checkin domain.',
   },
   {
     title: 'How your data is used',
-    body: 'Client information and uploaded past-quote lists are used solely to design your website, configure your Quote Checkin lead replies and estimate follow-ups, and respond to your inquiries. Your data stays 100% owned by you and is never sold or shared.',
+    body: 'Shop details and uploaded past-quote lists are used solely to prepare and run your Quote Checkin 45–60 day backlog reactivation sprint and respond to your inquiries. Your data stays 100% owned by you and is never sold or shared.',
   },
   {
     title: 'Past-quote contact standards',
-    body: 'Any contact list submitted for reactivation must contain only leads who directly requested an estimate or did business with you. Follow-ups are configured to stop automatically when a contact replies or opts out.',
+    body: 'Any contact list submitted for a reactivation sprint must contain only people who actively requested a quote from your shop within the last 60 days (no cold or purchased lists). Follow-ups stop automatically when a contact replies or opts out.',
   },
   {
     title: 'Updates & deletion requests',

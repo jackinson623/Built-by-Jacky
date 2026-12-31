@@ -75,29 +75,40 @@ test('parseQuotesCsv enforces 2MB limit, 500-row cap, and unclosed quotes', () =
   assert.equal(capped.truncated, true);
 });
 
-test('validateOnboardStep validates business details and compliance checkbox', () => {
+test('validateOnboardStep validates shop footer details, DNS fields, and 60-day compliance checkbox', () => {
   const blank = createInitialOnboardValues('');
   const step0Errors = validateOnboardStep(0, blank);
   assert.ok(step0Errors.businessName);
-  assert.ok(step0Errors.alertEmail);
-  assert.ok(step0Errors.businessPhone);
+  assert.ok(step0Errors.ownerName);
+  assert.ok(step0Errors.replyEmail);
+  assert.ok(step0Errors.shopStreetAddress);
+  assert.ok(step0Errors.primaryCityArea);
 
   const validStep0 = {
     ...blank,
-    businessName: 'Metro Sign & Wrap Co.',
-    contactNameTitle: 'Alex Rivera, Owner',
-    alertEmail: 'alex@metrosignwrap.com',
-    businessPhone: '503-555-0192',
-    serviceAreas: 'Portland, Lake Oswego',
-    coreProjectsAndPrice: 'Sprinter van wraps, storefront channel letters ($3.5k–$22k)',
+    businessName: 'Metro Wrap Co',
+    ownerName: 'Mike Torres',
+    replyEmail: 'mike@metrowrapco.com',
+    shopStreetAddress: '4120 SE Hawthorne Blvd, Portland, OR 97214',
+    primaryCityArea: 'Portland metro',
   };
   assert.deepEqual(validateOnboardStep(0, validStep0), {});
 
-  const step4Errors = validateOnboardStep(4, validStep0);
-  assert.ok(step4Errors.complianceConfirmed);
+  const step1Errors = validateOnboardStep(1, { ...validStep0, fromDisplayName: '', sendingPrefix: '' });
+  assert.ok(step1Errors.fromDisplayName);
+  assert.ok(step1Errors.sendingPrefix);
+  assert.deepEqual(
+    validateOnboardStep(1, { ...validStep0, fromDisplayName: 'Mike at Metro Wrap Co' }),
+    {},
+  );
+
+  assert.deepEqual(validateOnboardStep(2, validStep0), {});
+
+  const step3Errors = validateOnboardStep(3, validStep0);
+  assert.ok(step3Errors.complianceConfirmed);
 
   assert.deepEqual(
-    validateOnboardStep(4, { ...validStep0, complianceConfirmed: true }),
+    validateOnboardStep(3, { ...validStep0, complianceConfirmed: true }),
     {},
   );
 });

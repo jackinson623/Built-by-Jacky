@@ -1,19 +1,17 @@
 # Built by Jacky
 
-> Independent studio by Jacky Tan specializing in Quote Checkin (automated plain-text follow-up systems for sign and vehicle wrap shops), fast conversion websites, and custom web apps.
+> Independent studio by Jacky Tan running Quote Checkin — a one-time 45–60 day backlog reactivation sprint for sign and vehicle wrap shops.
 
-## Core Offer: Quote Checkin
-- Built for sign shops and vehicle wrap shops with a 60-day backlog of estimates waiting on proofs, permits, or budget approval.
-- Zero ad spend required — follows up politely on quotes already sent.
-- No passwords ever required: sends via a verified DNS subdomain under the shop's own name and only accepts minimal quote fields (first name, email, and project) through CSV or BCC.
-- Stops automatically the second a customer replies and forwards their message straight to the shop owner's inbox.
-- Includes a weekly pipeline snapshot covering Quotes Worked, Replies Revived, and Est. Pipeline Recovered.
-- Scope and pricing are discussed directly over email (no bloated software seats or retainers).
+## Core Offer: Quote Checkin (45–60 Day Backlog Reactivation Sprint)
+- Focused one-time sprint for sign shops and vehicle wrap shops with 45–60 days of unclosed quotes stuck in proofing, permitting, or budget approval.
+- Zero ad spend required and not monthly software — no retainers or software seats.
+- No passwords ever required: paste 2–3 DNS lines, send a restricted DNS Delegate invite, or send through the verified Quote Checkin domain showing your shop name (zero DNS setup).
+- Stops automatically the second a customer replies and forwards their message straight to the shop owner's inbox, with required shop street address footer for CAN-SPAM compliance.
+- Scope is discussed directly over email.
 
-## Selected Web & App Work
-- [Hawthorne Detailer](https://hawthorne-detailer.pages.dev): Editorial auto-detailing website for a SE Portland shop and mobile unit with vehicle-sized packages and filterable client reviews.
-- [Skill-Chain](https://skill-chain.pages.dev): Adaptive calisthenics statics combo generator with a 6-step strength assessment and live wheel recalibration.
+## Selected Builds
 - [Kettler Acoustics](https://kettler-acoustics.pages.dev): Editorial storefront and interactive Sabine/Eyring room acoustics decay calculator for solid-wood acoustic panels.
+- [Skill-Chain](https://skill-chain.pages.dev): Adaptive calisthenics statics combo generator with a 6-step strength assessment and live wheel recalibration.
 
 ## Contact
 - Owner: Jacky Tan

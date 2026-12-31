@@ -19,7 +19,7 @@ const INSTAGRAM_URL = 'https://instagram.com/jackytan_sw';
 
 export function ContactSection({ prefilledGoal = '' }: ContactSectionProps) {
   const workerUrl = useMemo(
-    () => normalizeWorkerUrl(import.meta.env.VITE_QUOTEBACK_WORKER_URL as string | undefined),
+    () => normalizeWorkerUrl(import.meta.env.VITE_QUOTE_CHECKIN_WORKER_URL as string | undefined),
     [],
   );
 
@@ -127,10 +127,10 @@ export function ContactSection({ prefilledGoal = '' }: ContactSectionProps) {
           <div className="lg:col-span-5">
             <p className="text-sm font-medium text-[#5f5f5d]">Contact</p>
             <h2 className="mt-4 text-4xl sm:text-[2.75rem] font-medium tracking-[-0.025em] leading-[1.08] text-[#111111]">
-              Send your link, or ask about Quote Checkin.
+              Ask about the 45–60 day sprint.
             </h2>
             <p className="mt-5 max-w-[38ch] text-[15px] leading-[1.65] text-[#5f5f5d]">
-              Direct from Jacky Tan. Replies within 24 hours — no pitch, no obligation.
+              Direct from Jacky Tan. Replies within 24 hours — no monthly software pitch, no obligation.
             </p>
 
             <dl className="mt-12 divide-y divide-[#e4e4e1] border-y border-[#e4e4e1]">
@@ -345,7 +345,7 @@ export function ContactSection({ prefilledGoal = '' }: ContactSectionProps) {
                       setForm((prev) => ({ ...prev, goal: e.target.value }));
                       if (errors.goal) setErrors((prev) => ({ ...prev, goal: undefined }));
                     }}
-                    placeholder="Interested in Quote Checkin for stalled quotes, or share your site for a quick review..."
+                    placeholder="Share your shop name and roughly how many stalled 45–60 day quotes you have..."
                     aria-invalid={Boolean(errors.goal)}
                     aria-describedby={errors.goal ? 'inquiry-goal-error' : undefined}
                     className={`mt-2 w-full resize-none border-b bg-transparent py-3 text-[15px] text-[#111111] placeholder:text-[#9c9c98] focus:border-[#111111] focus:outline-none transition-colors ${

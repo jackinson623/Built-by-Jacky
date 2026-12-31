@@ -78,9 +78,14 @@ export default function App() {
     setSelectedProjectId(projectId);
   }, []);
 
+  const selectedBuilds = useMemo(
+    () => PROJECTS.filter((p) => p.id === 'kettler-acoustics' || p.id === 'skill-chain'),
+    [],
+  );
+
   const selectedProject: ProjectCaseStudy | null = useMemo(
-    () => PROJECTS.find((p) => p.id === selectedProjectId) ?? null,
-    [selectedProjectId],
+    () => selectedBuilds.find((p) => p.id === selectedProjectId) ?? null,
+    [selectedBuilds, selectedProjectId],
   );
 
   const clearVeilTimers = useCallback(() => {
@@ -297,6 +302,7 @@ export default function App() {
     setMeta('meta[property="og:url"]', 'property', 'og:url', canonicalUrl);
     setMeta('meta[property="og:image"]', 'property', 'og:image', absoluteImageUrl);
     setMeta('meta[name="twitter:image"]', 'name', 'twitter:image', absoluteImageUrl);
+    document.body.style.backgroundColor = route === 'home' ? '' : '#ffffff';
   }, [route]);
 
   // Slow cinematic crossfade veil for TOC / nav jumps (lands cleanly at section top)
@@ -369,7 +375,7 @@ export default function App() {
   const scrollToContact = useCallback(
     (contextTitle?: string) => {
       if (contextTitle) {
-        setPrefilledGoal(`Free homepage mockup request (${contextTitle}).`);
+        setPrefilledGoal(`Interested in the 45–60 Day Backlog Reactivation Sprint (${contextTitle}).`);
       }
       navigateTo('contact');
     },
@@ -379,16 +385,16 @@ export default function App() {
   const handleSelectAdjacentProject = useCallback(
     (direction: 'prev' | 'next') => {
       if (!selectedProjectId) return;
-      const idx = PROJECTS.findIndex((p) => p.id === selectedProjectId);
+      const idx = selectedBuilds.findIndex((p) => p.id === selectedProjectId);
       if (idx === -1) return;
       const nextIdx =
         direction === 'next'
-          ? (idx + 1) % PROJECTS.length
-          : (idx - 1 + PROJECTS.length) % PROJECTS.length;
+          ? (idx + 1) % selectedBuilds.length
+          : (idx - 1 + selectedBuilds.length) % selectedBuilds.length;
       setSelectedShotIndex(0);
-      setSelectedProjectId(PROJECTS[nextIdx].id);
+      setSelectedProjectId(selectedBuilds[nextIdx].id);
     },
-    [selectedProjectId],
+    [selectedBuilds, selectedProjectId],
   );
 
   if (route === 'onboard') {
@@ -473,7 +479,7 @@ export default function App() {
 
                 <div className="hero-enter mt-8 flex flex-col gap-7 sm:mt-10 sm:flex-row sm:items-end sm:justify-between">
                   <p className="max-w-[54ch] text-base sm:text-lg leading-relaxed text-[#e8ebf0]">
-                    I set up automated, polite follow-up systems for sign and vehicle wrap shops — reviving quiet quotes stuck in proofing or budget approval, with zero ad spend.
+                    Quote Checkin is a one-time 45–60 day backlog reactivation sprint for sign and vehicle wrap shops — reviving quiet estimates stuck in proofing or budget approval, with zero ad spend.
                   </p>
 
                   <div className="flex flex-wrap items-center gap-5 shrink-0">
@@ -489,7 +495,7 @@ export default function App() {
                       onClick={() => navigateTo('selected-work')}
                       className="studio-link text-sm font-semibold text-[#e8ebf0] hover:text-[var(--signal)] transition-colors cursor-pointer"
                     >
-                      View Web &amp; App Work
+                      Selected Builds
                       <ArrowDown className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </div>
@@ -498,11 +504,11 @@ export default function App() {
             </section>
 
             <div className="studio-editorial">
-              {/* SCENE 02 — Quote Checkin (Sign & Vehicle Wrap Shops) */}
+              {/* SCENE 02 — Quote Checkin 45–60 Day Backlog Reactivation Sprint */}
               <QuoteRecoverySection onAskAboutSystem={scrollToContact} />
 
-              {/* SCENE 03 — Asymmetric Gallery Exhibition (Hawthorne Detailer, Skill-Chain, Kettler Acoustics) */}
-              <WorkGallery projects={PROJECTS} onOpenProject={openProject} />
+              {/* SCENE 03 — Quiet Selected Builds (Kettler Acoustics & Skill-Chain) */}
+              <WorkGallery projects={selectedBuilds} onOpenProject={openProject} />
 
               {/* SCENE 04 — Common questions (visible AEO answers matching FAQPage schema) */}
               <section

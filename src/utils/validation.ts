@@ -32,7 +32,7 @@ export function validateInquiry(data: InquiryFormData): ValidationErrors {
   }
 
   if (!data.goal.trim() || data.goal.trim().length < 8) {
-    errors.goal = 'Briefly tell me what you want the new site to improve.';
+    errors.goal = 'Briefly share a bit about your shop or stalled quote backlog.';
   }
 
   return errors;
@@ -43,7 +43,7 @@ export function isInquiryValid(errors: ValidationErrors): boolean {
 }
 
 export function buildMailtoUrl(data: InquiryFormData, recipient = 'jackinson6435@gmail.com'): string {
-  const subject = `Free mockup request — ${data.name.trim()}`;
+  const subject = `Quote Checkin sprint inquiry — ${data.name.trim()}`;
   const body = [
     `Hi Jacky,`,
     ``,
@@ -51,7 +51,7 @@ export function buildMailtoUrl(data: InquiryFormData, recipient = 'jackinson6435
     `Email: ${data.email.trim()}`,
     `Shop name: ${data.siteOrHandle.trim()}`,
     ``,
-    `What I want to improve:`,
+    `Message:`,
     data.goal.trim(),
   ].join('\n');
 

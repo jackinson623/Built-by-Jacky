@@ -30,7 +30,7 @@ export function Footer({ onNavigate, onNavigateRoute }: FooterProps) {
             onClick={() => onNavigate('selected-work')}
             className="hover:text-white transition-colors cursor-pointer"
           >
-            Selected Work
+            Selected Builds
           </button>
           <button
             type="button"

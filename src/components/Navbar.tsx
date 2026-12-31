@@ -8,14 +8,13 @@ export interface NavItem {
 
 export const NAV_ITEMS: NavItem[] = [
   { id: 'how-it-works', label: 'How It Works' },
-  { id: 'selected-work', label: 'Selected Work' },
+  { id: 'selected-work', label: 'Selected Builds' },
   { id: 'contact', label: 'Contact' },
 ];
 
 const LIVE_LINKS = [
-  { label: 'Hawthorne Detailer', sub: 'hawthorne-detailer.pages.dev', href: 'https://hawthorne-detailer.pages.dev' },
-  { label: 'Skill-Chain', sub: 'skill-chain.pages.dev', href: 'https://skill-chain.pages.dev' },
   { label: 'Kettler Acoustics', sub: 'kettler-acoustics.pages.dev', href: 'https://kettler-acoustics.pages.dev' },
+  { label: 'Skill-Chain', sub: 'skill-chain.pages.dev', href: 'https://skill-chain.pages.dev' },
   { label: 'Instagram', sub: '@jackytan_sw', href: 'https://instagram.com/jackytan_sw' },
 ];
 
@@ -238,7 +237,7 @@ export function Navbar({
                     }}
                     className="btn-jab btn-jab-signal w-full px-5 py-2.5 text-xs"
                   >
-                    Free Mockup
+                    Ask About the Sprint
                     <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
                 </div>

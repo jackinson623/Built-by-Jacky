@@ -41,11 +41,10 @@ const INVALID_MESSAGE =
   'Invalid or expired onboarding link — email jacky@jackytan.me for a fresh link';
 
 const STEP_META = [
-  { short: 'Business', title: 'Business & alerts' },
+  { short: 'Shop', title: 'Shop & footer details' },
   { short: 'Domain', title: 'Domain & email sending setup' },
-  { short: 'Workflow', title: 'Website & quote workflow' },
-  { short: 'Past quotes', title: 'Past unclosed quotes' },
-  { short: 'Voice', title: 'Voice, next step & confirmation' },
+  { short: 'Quotes', title: 'Past 45–60 day unclosed quotes' },
+  { short: 'Tone', title: 'Tone, signature & compliance' },
 ];
 
 const REGISTRAR_OPTIONS = [
@@ -54,54 +53,35 @@ const REGISTRAR_OPTIONS = [
   'Namecheap',
   'Squarespace',
   'Wix',
-  'Not sure',
+  'Other / Not sure',
 ];
+
+const DNS_ZERO_SETUP_OPTION =
+  "Send from your verified Quote Checkin domain showing my shop's name instead (zero DNS setup)";
 
 const DNS_PREFERENCE_OPTIONS = [
-  'Send me DNS records to paste',
-  'Tell me which email to invite as DNS Delegate',
-  'Walk me through via email',
+  'Send me the DNS lines and I / my tech will paste them in (takes 2 min)',
+  'Send me your email so I can send a restricted DNS Delegate invite',
+  DNS_ZERO_SETUP_OPTION,
 ];
 
-const PLATFORM_OPTIONS = [
-  'WordPress',
-  'Wix',
-  'Squarespace',
-  'GoDaddy',
-  'Custom / Not sure',
-];
-
-const QUOTE_TOOL_OPTIONS = [
-  'Gmail / Outlook + PDF',
+const QUOTE_SOURCE_OPTIONS = [
+  'shopVOX',
+  'CoreBridge',
   'QuickBooks',
-  'Jobber',
-  'Joist',
-  'Housecall Pro',
-  'Other',
-];
-
-const TRACKING_METHOD_OPTIONS = [
-  'BCC/Forward quotes',
-  'Website form only',
-];
-
-const OLD_QUOTE_COUNT_OPTIONS = [
-  'Under 25',
-  '25–50',
-  '50–100',
-  '100+',
-  'Skipping for now',
+  'Spreadsheet / Excel',
+  'Email / Other',
 ];
 
 const EMAIL_TONE_OPTIONS = [
   'Short & casual',
   'Warm & neighborly',
-  'Crisp & formal',
+  'Crisp & direct',
 ];
 
 export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
   const workerUrl = useMemo(
-    () => normalizeWorkerUrl(import.meta.env.VITE_QUOTEBACK_WORKER_URL as string | undefined),
+    () => normalizeWorkerUrl(import.meta.env.VITE_QUOTE_CHECKIN_WORKER_URL as string | undefined),
     [],
   );
 
@@ -133,14 +113,14 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
       }
 
       if (token.toLowerCase() === 'demo') {
-        const demoBusiness = 'Metro Sign & Wrap Co.';
+        const demoBusiness = 'Metro Wrap Co';
         if (!cancelled) {
           setValues((prev) => ({
             ...createInitialOnboardValues(demoBusiness),
             ...prev,
             businessName: demoBusiness,
-            fromDisplayName: 'Alex at Metro Sign & Wrap Co.',
-            sendingPrefix: 'estimates@mail.yourshop.com',
+            fromDisplayName: 'Mike at Metro Wrap Co',
+            sendingPrefix: 'estimates',
           }));
           setVerifyState({
             status: 'ready',
@@ -180,7 +160,7 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
 
         if (cancelled) return;
 
-        const name = (data.businessName ?? '').trim() || 'your business';
+        const name = (data.businessName ?? '').trim() || 'your shop';
 
         if (data.alreadyCompleted === true) {
           setVerifyState({ status: 'completed', businessName: name });
@@ -222,23 +202,13 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
     }
   };
 
-  const toggleQuoteTool = (tool: string) => {
-    setValues((prev) => {
-      const exists = prev.quoteTools.includes(tool);
-      const nextTools = exists
-        ? prev.quoteTools.filter((item) => item !== tool)
-        : [...prev.quoteTools, tool];
-      return { ...prev, quoteTools: nextTools };
-    });
-  };
-
   const processCsvFile = async (file: File | undefined) => {
     if (!file) return;
     setCsvError('');
     setCsvTruncated(false);
 
     if (!file.name.toLowerCase().endsWith('.csv') && file.type && !file.type.includes('csv')) {
-      setCsvError('Please select a .csv file exported from your spreadsheet or CRM.');
+      setCsvError('Please select a .csv file exported from your spreadsheet or shop system.');
       return;
     }
 
@@ -310,6 +280,7 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (verifyState.status !== 'ready') return;
+    if (step < STEP_META.length - 1) return;
 
     if (!verifyState.isDemo) {
       const stepErrors = validateOnboardStep(step, values);
@@ -324,7 +295,7 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
 
     try {
       if (verifyState.isDemo) {
-        await new Promise((resolve) => window.setTimeout(resolve, 450));
+        await new Promise((resolve) => window.setTimeout(resolve, 400));
         setSubmittedSuccess(true);
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
@@ -332,21 +303,15 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
 
       const payload = {
         businessName: values.businessName.trim(),
-        contactNameTitle: values.contactNameTitle.trim(),
-        alertEmail: values.alertEmail.trim(),
-        businessPhone: values.businessPhone.trim(),
-        websiteUrl: values.websiteUrl.trim(),
-        serviceAreas: values.serviceAreas.trim(),
-        coreProjectsAndPrice: values.coreProjectsAndPrice.trim(),
+        ownerName: values.ownerName.trim(),
+        replyEmail: values.replyEmail.trim(),
+        shopStreetAddress: values.shopStreetAddress.trim(),
+        primaryCityArea: values.primaryCityArea.trim(),
         domainRegistrar: values.domainRegistrar,
         dnsPreference: values.dnsPreference,
         fromDisplayName: values.fromDisplayName.trim(),
         sendingPrefix: values.sendingPrefix.trim(),
-        websitePlatform: values.websitePlatform,
-        quoteTools: values.quoteTools,
-        trackingMethod: values.trackingMethod,
-        formBehavior: values.formBehavior.trim(),
-        oldQuoteCount: values.oldQuoteCount,
+        quoteSource: values.quoteSource,
         pastQuotesCsv: values.csvFileName
           ? {
               fileName: values.csvFileName,
@@ -360,7 +325,6 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
         doNotContact: values.doNotContact.trim(),
         emailTone: values.emailTone,
         emailSignature: values.emailSignature.trim(),
-        replyNextStepCta: values.replyNextStepCta.trim(),
         complianceConfirmed: values.complianceConfirmed,
       };
 
@@ -401,6 +365,8 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
 
   const progressPct = ((step + 1) / STEP_META.length) * 100;
   const isDemo = verifyState.status === 'ready' && verifyState.isDemo;
+  const usingZeroDns = values.dnsPreference === DNS_ZERO_SETUP_OPTION;
+  const cleanPrefix = (values.sendingPrefix || 'estimates').replace(/@.*$/, '').trim() || 'estimates';
 
   return (
     <div className="studio-editorial min-h-screen bg-[#ffffff] text-[#111111] flex flex-col">
@@ -413,7 +379,7 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
               <p className="text-sm font-medium tracking-[-0.015em] text-[#111111]">
                 Built by Jacky
               </p>
-              <p className="text-xs text-[#787875]">Client kickoff</p>
+              <p className="text-xs text-[#787875]">Quote Checkin kickoff</p>
             </div>
           </div>
 
@@ -496,10 +462,10 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
                 {verifyState.isDemo ? 'Demo complete' : 'Kickoff saved'}
               </p>
               <h1 className="mt-3 text-3xl sm:text-[2.5rem] font-medium tracking-[-0.025em] leading-[1.08] text-[#111111]">
-                Kickoff Received — Live Within 48–72 Hours
+                Sprint Kickoff Received
               </h1>
               <p className="mt-4 text-[15px] leading-[1.65] text-[#5f5f5d]">
-                Thanks, {(values.contactNameTitle || values.businessName).replace(/\.+$/, '')}. I have everything needed to set up {values.businessName.replace(/\.+$/, '')}.
+                Thanks, {(values.ownerName || values.businessName).replace(/\.+$/, '')}. I have what I need to prepare the 45–60 day backlog reactivation sprint for {values.businessName.replace(/\.+$/, '')}.
                 {verifyState.isDemo ? ' Demo mode: no live request was sent.' : ''}
               </p>
 
@@ -507,20 +473,24 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
                 {[
                   {
                     num: '01',
-                    title: 'DNS check & records sent',
-                    desc: `I will review ${values.domainRegistrar} and follow your preference: "${values.dnsPreference}".`,
+                    title: 'Sender setup & CAN-SPAM footer',
+                    desc: usingZeroDns
+                      ? `Sending as "${values.fromDisplayName || values.businessName}" via the verified Quote Checkin domain (zero DNS setup). Replies forward straight to ${values.replyEmail || 'your inbox'}.`
+                      : `I will follow your ${values.domainRegistrar} preference so "${cleanPrefix}@mail.yourshop.com" sends cleanly under "${values.fromDisplayName || values.businessName}".`,
                   },
                   {
                     num: '02',
-                    title: 'Lead reply & follow-up wired',
-                    desc: `Plain-text check-ins configured as "${values.fromDisplayName || values.businessName}" forwarding replies to ${values.alertEmail || 'your inbox'}.`,
+                    title: 'Quote list cleaned & exclusions applied',
+                    desc: values.csvFileName
+                      ? `Your CSV (${values.csvFileName}, ${values.csvRowCount} rows) and do-not-contact notes will be checked before anything goes out.`
+                      : values.backupSheetLink
+                        ? `Quote source noted (${values.backupSheetLink}). I will confirm your list and exclusions before launching.`
+                        : `I will confirm your ${values.quoteSource} export and do-not-contact list before turning anything on.`,
                   },
                   {
                     num: '03',
-                    title: 'Past-quote list & launch confirmation',
-                    desc: values.csvFileName
-                      ? `Your uploaded file (${values.csvFileName}, ${values.csvRowCount} rows) will be checked and staged before anything sends.`
-                      : 'I will confirm your past-quote reactivation list and send you a live test before turning anything on.',
+                    title: 'Test email before launch',
+                    desc: 'You will get a plain-text preview email with your signature and shop street address footer to approve before the sprint starts.',
                   },
                 ].map((item) => (
                   <li key={item.num} className="grid grid-cols-12 gap-4 py-6">
@@ -570,16 +540,16 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
             </div>
           )}
 
-          {/* Active 5-step onboarding form */}
+          {/* Active 4-section sprint onboarding form */}
           {verifyState.status === 'ready' && !submittedSuccess && (
             <div>
               <div className="mb-10">
-                <p className="text-sm font-medium text-[#5f5f5d]">Private client onboarding</p>
+                <p className="text-sm font-medium text-[#5f5f5d]">45–60 day backlog reactivation sprint</p>
                 <h1 className="mt-3 text-3xl sm:text-[2.75rem] font-medium tracking-[-0.025em] leading-[1.08] text-[#111111]">
-                  {verifyState.businessName}
+                  Kickoff — {verifyState.businessName}
                 </h1>
                 <p className="mt-3 max-w-[54ch] text-[15px] leading-[1.6] text-[#5f5f5d]">
-                  Takes about 4 minutes. No passwords required — ever.
+                  Takes about 3 minutes. No passwords required — ever.
                   {isDemo ? ' In demo mode, press Continue or pick any step to preview freely.' : ''}
                 </p>
               </div>
@@ -599,7 +569,7 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
                     style={{ width: `${progressPct}%` }}
                   />
                 </div>
-                <ol className="mt-4 grid grid-cols-5 gap-2">
+                <ol className="mt-4 grid grid-cols-4 gap-2">
                   {STEP_META.map((item, idx) => {
                     const isActive = idx === step;
                     const isClickable = isDemo || idx <= step;
@@ -632,7 +602,6 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
                 </ol>
               </div>
 
-              {/* Unboxed open form directly on gallery white */}
               <form onSubmit={handleSubmit} noValidate>
                 <div className="border-t border-[#e4e4e1] pt-9 pb-8">
                   <h2 className="text-xl sm:text-2xl font-medium tracking-[-0.02em] text-[#111111]">
@@ -640,72 +609,54 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
                   </h2>
 
                   <div className="mt-8">
-                    {/* SECTION 1: Business & Alerts */}
+                    {/* SECTION 1: Shop & Footer Details */}
                     {step === 0 && (
                       <div className="grid grid-cols-1 gap-x-10 gap-y-7 sm:grid-cols-2">
                         <Field
                           id="businessName"
-                          label={isDemo ? 'Business brand name' : 'Business brand name *'}
+                          label={isDemo ? 'Business name' : 'Business name *'}
                           value={values.businessName}
                           onChange={(v) => updateField('businessName', v)}
                           error={errors.businessName}
-                          placeholder="Metro Sign & Wrap Co."
+                          placeholder="Metro Wrap Co"
                         />
                         <Field
-                          id="contactNameTitle"
-                          label={isDemo ? 'Primary contact name & title' : 'Primary contact name & title *'}
-                          value={values.contactNameTitle}
-                          onChange={(v) => updateField('contactNameTitle', v)}
-                          error={errors.contactNameTitle}
-                          placeholder="Alex Rivera, Owner"
+                          id="ownerName"
+                          label={isDemo ? 'Owner name' : 'Owner name *'}
+                          value={values.ownerName}
+                          onChange={(v) => updateField('ownerName', v)}
+                          error={errors.ownerName}
+                          placeholder="Mike Torres"
                         />
                         <Field
-                          id="alertEmail"
-                          label={isDemo ? 'Alert / reply email' : 'Alert / reply email *'}
+                          id="replyEmail"
+                          label={isDemo ? 'Email for customer replies' : 'Email for customer replies *'}
                           type="email"
-                          value={values.alertEmail}
-                          onChange={(v) => updateField('alertEmail', v)}
-                          error={errors.alertEmail}
-                          placeholder="alex@metrosignwrap.com"
+                          value={values.replyEmail}
+                          onChange={(v) => updateField('replyEmail', v)}
+                          error={errors.replyEmail}
+                          placeholder="mike@metrowrapco.com"
                         />
                         <Field
-                          id="businessPhone"
-                          label={isDemo ? 'Business phone' : 'Business phone *'}
-                          type="tel"
-                          value={values.businessPhone}
-                          onChange={(v) => updateField('businessPhone', v)}
-                          error={errors.businessPhone}
-                          placeholder="(503) 555-0192"
+                          id="primaryCityArea"
+                          label={isDemo ? 'Primary city / area' : 'Primary city / area *'}
+                          value={values.primaryCityArea}
+                          onChange={(v) => updateField('primaryCityArea', v)}
+                          error={errors.primaryCityArea}
+                          placeholder="Portland metro"
                         />
                         <div className="sm:col-span-2">
                           <Field
-                            id="websiteUrl"
-                            label="Website URL"
-                            value={values.websiteUrl}
-                            onChange={(v) => updateField('websiteUrl', v)}
-                            placeholder="https://metrosignwrap.com"
+                            id="shopStreetAddress"
+                            label={isDemo ? 'Shop street address (CAN-SPAM email footer)' : 'Shop street address * (included in email footer for CAN-SPAM compliance)'}
+                            value={values.shopStreetAddress}
+                            onChange={(v) => updateField('shopStreetAddress', v)}
+                            error={errors.shopStreetAddress}
+                            placeholder="4120 SE Hawthorne Blvd, Portland, OR 97214"
                           />
-                        </div>
-                        <div className="sm:col-span-2">
-                          <Field
-                            id="serviceAreas"
-                            label={isDemo ? 'Primary cities / counties served' : 'Primary cities / counties served *'}
-                            value={values.serviceAreas}
-                            onChange={(v) => updateField('serviceAreas', v)}
-                            error={errors.serviceAreas}
-                            placeholder="Portland, Lake Oswego, Clackamas County"
-                          />
-                        </div>
-                        <div className="sm:col-span-2">
-                          <TextAreaField
-                            id="coreProjectsAndPrice"
-                            label={isDemo ? 'Core projects & typical job price range' : 'Core projects & typical job price range *'}
-                            value={values.coreProjectsAndPrice}
-                            onChange={(v) => updateField('coreProjectsAndPrice', v)}
-                            error={errors.coreProjectsAndPrice}
-                            placeholder="Sprinter van wrap, storefront channel letters, box truck wraps ($3.5k–$22k)"
-                            rows={2}
-                          />
+                          <p className="mt-2 text-xs text-[#787875]">
+                            Required by federal CAN-SPAM rules so every plain-text check-in email includes a valid business mailing address and opt-out line.
+                          </p>
                         </div>
                       </div>
                     )}
@@ -715,18 +666,18 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
                       <div className="space-y-9">
                         <div className="bg-[#f5f5f4] px-5 py-4 rounded-[4px] text-sm leading-relaxed text-[#5f5f5d]">
                           <strong className="font-medium text-[#111111]">
-                            No passwords ever required.
+                            Never share passwords.
                           </strong>{' '}
-                          Never share your registrar, Gmail, or QuickBooks login here — I only need to know where your domain lives so we can verify sending cleanly via DNS.
+                          Do not send GoDaddy, Cloudflare, Gmail, or shop-software logins — just pick where your domain is managed and how you want to handle sending.
                         </div>
 
                         <div className="grid grid-cols-1 gap-x-10 gap-y-8 sm:grid-cols-2">
-                          <div>
+                          <div className="sm:col-span-2 max-w-sm">
                             <label
                               htmlFor="domainRegistrar"
                               className="block text-xs font-medium text-[#5f5f5d]"
                             >
-                              {isDemo ? 'Domain registrar' : 'Domain registrar *'}
+                              {isDemo ? 'Where is your domain managed?' : 'Where is your domain managed? *'}
                             </label>
                             <select
                               id="domainRegistrar"
@@ -750,7 +701,9 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
                           <div className="sm:col-span-2">
                             <fieldset>
                               <legend className="text-xs font-medium text-[#5f5f5d]">
-                                {isDemo ? 'DNS verification preference' : 'DNS verification preference *'}
+                                {isDemo
+                                  ? 'How would you like to handle the 2–3 DNS records so emails send from @mail.yourshop.com?'
+                                  : 'How would you like to handle the 2–3 DNS records so emails send from @mail.yourshop.com? *'}
                               </legend>
                               <div className="mt-3 divide-y divide-[#e4e4e1] border-y border-[#e4e4e1]">
                                 {DNS_PREFERENCE_OPTIONS.map((opt) => {
@@ -758,14 +711,14 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
                                   return (
                                     <label
                                       key={opt}
-                                      className="flex items-center gap-3.5 py-3.5 text-[15px] cursor-pointer transition-colors hover:bg-[#fafaf9]"
+                                      className="flex items-start gap-3.5 py-4 text-[15px] leading-snug cursor-pointer transition-colors hover:bg-[#fafaf9]"
                                     >
                                       <input
                                         type="radio"
                                         name="dnsPreference"
                                         checked={selected}
                                         onChange={() => updateField('dnsPreference', opt)}
-                                        className="h-4 w-4 accent-[#111111]"
+                                        className="mt-0.5 h-4 w-4 shrink-0 accent-[#111111]"
                                       />
                                       <span className={selected ? 'font-medium text-[#111111]' : 'text-[#5f5f5d]'}>
                                         {opt}
@@ -784,159 +737,66 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
 
                           <Field
                             id="fromDisplayName"
-                            label={isDemo ? 'Display "From" name' : 'Display "From" name *'}
+                            label={isDemo ? 'Preferred sender name' : 'Preferred sender name *'}
                             value={values.fromDisplayName}
                             onChange={(v) => updateField('fromDisplayName', v)}
                             error={errors.fromDisplayName}
-                            placeholder="Alex at Metro Sign & Wrap Co."
+                            placeholder="Mike at Metro Wrap Co"
                           />
-                          <Field
-                            id="sendingPrefix"
-                            label={isDemo ? 'Preferred sending email prefix' : 'Preferred sending email prefix *'}
-                            value={values.sendingPrefix}
-                            onChange={(v) => updateField('sendingPrefix', v)}
-                            error={errors.sendingPrefix}
-                            placeholder="estimates@mail.yourshop.com"
-                          />
+                          <div>
+                            <Field
+                              id="sendingPrefix"
+                              label={isDemo ? 'Sender prefix' : 'Sender prefix *'}
+                              value={values.sendingPrefix}
+                              onChange={(v) => updateField('sendingPrefix', v)}
+                              error={errors.sendingPrefix}
+                              placeholder="estimates"
+                            />
+                            <p className="mt-2 text-xs text-[#787875]">
+                              {usingZeroDns
+                                ? `Displays as "${values.fromDisplayName || 'Your Shop'}" from the verified Quote Checkin domain.`
+                                : `Preview: ${cleanPrefix}@mail.yourshop.com`}
+                            </p>
+                          </div>
                         </div>
                       </div>
                     )}
 
-                    {/* SECTION 3: Website & Quote Workflow */}
+                    {/* SECTION 3: Past 45–60 Day Unclosed Quotes (CSV Upload) */}
                     {step === 2 && (
                       <div className="space-y-9">
                         <div className="max-w-sm">
                           <label
-                            htmlFor="websitePlatform"
+                            htmlFor="quoteSource"
                             className="block text-xs font-medium text-[#5f5f5d]"
                           >
-                            {isDemo ? 'Website platform' : 'Website platform *'}
+                            {isDemo ? 'Where do your quotes live?' : 'Where do your quotes live? *'}
                           </label>
                           <select
-                            id="websitePlatform"
-                            value={values.websitePlatform}
-                            onChange={(e) => updateField('websitePlatform', e.target.value)}
+                            id="quoteSource"
+                            value={values.quoteSource}
+                            onChange={(e) => updateField('quoteSource', e.target.value)}
                             className="mt-2 w-full border-b border-[#d6d6d1] bg-transparent py-3 text-[15px] text-[#111111] focus:border-[#111111] focus:outline-none"
                           >
-                            {PLATFORM_OPTIONS.map((opt) => (
+                            {QUOTE_SOURCE_OPTIONS.map((opt) => (
                               <option key={opt} value={opt}>
                                 {opt}
                               </option>
                             ))}
                           </select>
-                          {errors.websitePlatform && (
+                          {errors.quoteSource && (
                             <p className="mt-1.5 text-xs font-medium text-[#b43622]">
-                              {errors.websitePlatform}
-                            </p>
-                          )}
-                        </div>
-
-                        <fieldset>
-                          <legend className="text-xs font-medium text-[#5f5f5d]">
-                            Current quote tools
-                          </legend>
-                          <div className="mt-3 grid grid-cols-1 gap-x-10 border-t border-[#e4e4e1] sm:grid-cols-2">
-                            {QUOTE_TOOL_OPTIONS.map((tool) => {
-                              const checked = values.quoteTools.includes(tool);
-                              return (
-                                <label
-                                  key={tool}
-                                  className="flex items-center gap-3.5 border-b border-[#e4e4e1] py-3.5 text-[15px] cursor-pointer transition-colors hover:bg-[#fafaf9]"
-                                >
-                                  <input
-                                    type="checkbox"
-                                    checked={checked}
-                                    onChange={() => toggleQuoteTool(tool)}
-                                    className="h-4 w-4 accent-[#111111]"
-                                  />
-                                  <span className={checked ? 'font-medium text-[#111111]' : 'text-[#5f5f5d]'}>
-                                    {tool}
-                                  </span>
-                                </label>
-                              );
-                            })}
-                          </div>
-                        </fieldset>
-
-                        <fieldset>
-                          <legend className="text-xs font-medium text-[#5f5f5d]">
-                            {isDemo ? 'Preferred tracking method' : 'Preferred tracking method *'}
-                          </legend>
-                          <div className="mt-3 grid grid-cols-1 gap-x-10 border-t border-[#e4e4e1] sm:grid-cols-2">
-                            {TRACKING_METHOD_OPTIONS.map((opt) => {
-                              const selected = values.trackingMethod === opt;
-                              return (
-                                <label
-                                  key={opt}
-                                  className="flex items-center gap-3.5 border-b border-[#e4e4e1] py-3.5 text-[15px] cursor-pointer transition-colors hover:bg-[#fafaf9]"
-                                >
-                                  <input
-                                    type="radio"
-                                    name="trackingMethod"
-                                    checked={selected}
-                                    onChange={() => updateField('trackingMethod', opt)}
-                                    className="h-4 w-4 accent-[#111111]"
-                                  />
-                                  <span className={selected ? 'font-medium text-[#111111]' : 'text-[#5f5f5d]'}>
-                                    {opt}
-                                  </span>
-                                </label>
-                              );
-                            })}
-                          </div>
-                          {errors.trackingMethod && (
-                            <p className="mt-1.5 text-xs font-medium text-[#b43622]">
-                              {errors.trackingMethod}
-                            </p>
-                          )}
-                        </fieldset>
-
-                        <TextAreaField
-                          id="formBehavior"
-                          label="Current website form behavior"
-                          value={values.formBehavior}
-                          onChange={(v) => updateField('formBehavior', v)}
-                          placeholder="Where do inquiries currently go? (e.g., emails info@ with no instant reply)"
-                          rows={2}
-                        />
-                      </div>
-                    )}
-
-                    {/* SECTION 4: Past Unclosed Quotes */}
-                    {step === 3 && (
-                      <div className="space-y-9">
-                        <div className="max-w-sm">
-                          <label
-                            htmlFor="oldQuoteCount"
-                            className="block text-xs font-medium text-[#5f5f5d]"
-                          >
-                            {isDemo ? 'Estimated old quote count' : 'Estimated old quote count *'}
-                          </label>
-                          <select
-                            id="oldQuoteCount"
-                            value={values.oldQuoteCount}
-                            onChange={(e) => updateField('oldQuoteCount', e.target.value)}
-                            className="mt-2 w-full border-b border-[#d6d6d1] bg-transparent py-3 text-[15px] text-[#111111] focus:border-[#111111] focus:outline-none"
-                          >
-                            {OLD_QUOTE_COUNT_OPTIONS.map((opt) => (
-                              <option key={opt} value={opt}>
-                                {opt}
-                              </option>
-                            ))}
-                          </select>
-                          {errors.oldQuoteCount && (
-                            <p className="mt-1.5 text-xs font-medium text-[#b43622]">
-                              {errors.oldQuoteCount}
+                              {errors.quoteSource}
                             </p>
                           )}
                         </div>
 
                         <div>
                           <label className="block text-xs font-medium text-[#5f5f5d]">
-                            Optional past quotes CSV (max 2MB / 500 rows)
+                            Optional .csv upload (max 2MB / 500 rows)
                           </label>
                           <p className="mt-1 text-xs text-[#787875]">
-                            Parsed locally in your browser — no Google login wall.
+                            Parsed locally in your browser — zero Google login wall. Expects columns: First Name, Email, Project, Amount.
                           </p>
 
                           <div
@@ -968,7 +828,7 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
                                   Drop a .csv file here, or choose from your device
                                 </p>
                                 <p className="mt-1 text-xs text-[#787875]">
-                                  First name, email, and project columns work best.
+                                  Columns: First Name, Email, Project, Amount
                                 </p>
                                 <button
                                   type="button"
@@ -1046,25 +906,25 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
 
                         <Field
                           id="backupSheetLink"
-                          label="Backup Google Sheet / link (optional)"
+                          label='Backup sheet / link (or type "Will email CSV")'
                           value={values.backupSheetLink}
                           onChange={(v) => updateField('backupSheetLink', v)}
-                          placeholder="https://docs.google.com/spreadsheets/..."
+                          placeholder='https://docs.google.com/spreadsheets/... or "Will email CSV"'
                         />
 
                         <TextAreaField
                           id="doNotContact"
-                          label="Do-not-contact exclusions (optional)"
+                          label="Do-Not-Contact Exclusions"
                           value={values.doNotContact}
                           onChange={(v) => updateField('doNotContact', v)}
-                          placeholder="List any names, emails, or already-signed clients to skip."
-                          rows={2}
+                          placeholder="List anyone who already booked, got upset, or asked not to be contacted."
+                          rows={3}
                         />
                       </div>
                     )}
 
-                    {/* SECTION 5: Voice, Next Step & Compliance */}
-                    {step === 4 && (
+                    {/* SECTION 4: Tone, Signature & Compliance */}
+                    {step === 3 && (
                       <div className="space-y-9">
                         <fieldset>
                           <legend className="text-xs font-medium text-[#5f5f5d]">
@@ -1104,18 +964,8 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
                           label="Email signature (optional)"
                           value={values.emailSignature}
                           onChange={(v) => updateField('emailSignature', v)}
-                          placeholder={'Best,\nAlex Rivera\nMetro Sign & Wrap Co. · (503) 555-0192'}
+                          placeholder={'Best,\nMike Torres\nMetro Wrap Co · (503) 555-0192'}
                           rows={3}
-                        />
-
-                        <TextAreaField
-                          id="replyNextStepCta"
-                          label={isDemo ? 'Preferred reply next-step CTA' : 'Preferred reply next-step CTA *'}
-                          value={values.replyNextStepCta}
-                          onChange={(v) => updateField('replyNextStepCta', v)}
-                          error={errors.replyNextStepCta}
-                          placeholder="Reply to lock in a quick walkthrough or site measure."
-                          rows={2}
                         />
 
                         <div className="bg-[#f5f5f4] px-5 py-4 rounded-[4px]">
@@ -1130,7 +980,7 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
                               className="mt-1 h-4 w-4 shrink-0 accent-[#111111]"
                             />
                             <span className="text-sm leading-relaxed text-[#111111]">
-                              I confirm that all provided contacts directly requested an estimate from my business.
+                              I confirm every contact uploaded actively requested a quote from us within the last 60 days (no cold or purchased lists).
                             </span>
                           </label>
                           {errors.complianceConfirmed && (
@@ -1169,8 +1019,12 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
 
                   {step < STEP_META.length - 1 ? (
                     <button
+                      key="onboard-continue-btn"
                       type="button"
-                      onClick={handleNextStep}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        handleNextStep();
+                      }}
                       className="inline-flex items-center gap-2 rounded-[4px] bg-[#111111] px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#2b2b2b] cursor-pointer"
                     >
                       Continue
@@ -1178,6 +1032,7 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
                     </button>
                   ) : (
                     <button
+                      key="onboard-submit-btn"
                       type="submit"
                       disabled={submitting}
                       className="inline-flex items-center gap-2 rounded-[4px] bg-[#111111] px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#2b2b2b] disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"

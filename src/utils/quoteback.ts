@@ -1,6 +1,6 @@
 /**
  * Pure helpers for Quote Checkin worker URL normalization, SPA routing,
- * YouTube embed parsing, client-side CSV parsing (2MB / 500-row cap), and /onboard validation.
+ * YouTube embed parsing, client-side CSV parsing (2MB / 500-row cap), and 4-step /onboard validation.
  */
 
 export type AppRoute = 'home' | 'onboard' | 'privacy';
@@ -18,14 +18,12 @@ export interface ParsedCsvResult {
 }
 
 export interface OnboardFormValues {
-  // 1. Business & Alerts
+  // 1. Shop & Footer Details (street address required for CAN-SPAM footer)
   businessName: string;
-  contactNameTitle: string;
-  alertEmail: string;
-  businessPhone: string;
-  websiteUrl: string;
-  serviceAreas: string;
-  coreProjectsAndPrice: string;
+  ownerName: string;
+  replyEmail: string;
+  shopStreetAddress: string;
+  primaryCityArea: string;
 
   // 2. Domain & Email Sending Setup (no registrar passwords ever)
   domainRegistrar: string;
@@ -33,14 +31,8 @@ export interface OnboardFormValues {
   fromDisplayName: string;
   sendingPrefix: string;
 
-  // 3. Website & Quote Workflow
-  websitePlatform: string;
-  quoteTools: string[];
-  trackingMethod: string;
-  formBehavior: string;
-
-  // 4. Past Unclosed Quotes (Reactivation)
-  oldQuoteCount: string;
+  // 3. Past 45–60 Day Unclosed Quotes (CSV Upload)
+  quoteSource: string;
   csvFileName: string;
   csvRowCount: number;
   csvSampleRows: string[][];
@@ -48,10 +40,9 @@ export interface OnboardFormValues {
   backupSheetLink: string;
   doNotContact: string;
 
-  // 5. Voice, Next Step & Compliance
+  // 4. Tone, Signature & Compliance
   emailTone: string;
   emailSignature: string;
-  replyNextStepCta: string;
   complianceConfirmed: boolean;
 }
 
@@ -215,59 +206,46 @@ export function validateOnboardStep(
 
   if (stepIndex === 0) {
     if (!values.businessName.trim()) {
-      errors.businessName = 'Enter your business brand name.';
+      errors.businessName = 'Enter your business name.';
     }
-    if (!values.contactNameTitle.trim()) {
-      errors.contactNameTitle = 'Enter primary contact name and title.';
+    if (!values.ownerName.trim()) {
+      errors.ownerName = 'Enter the owner or primary contact name.';
     }
-    if (!values.alertEmail.trim()) {
-      errors.alertEmail = 'Enter the email that should receive lead alerts.';
-    } else if (!EMAIL_RE.test(values.alertEmail.trim())) {
-      errors.alertEmail = 'Enter a valid email address.';
+    if (!values.replyEmail.trim()) {
+      errors.replyEmail = 'Enter the email that should receive customer replies.';
+    } else if (!EMAIL_RE.test(values.replyEmail.trim())) {
+      errors.replyEmail = 'Enter a valid email address.';
     }
-    if (!values.businessPhone.trim()) {
-      errors.businessPhone = 'Enter your business phone number.';
+    if (!values.shopStreetAddress.trim()) {
+      errors.shopStreetAddress = 'Enter your shop street address (required for email footer compliance).';
     }
-    if (!values.serviceAreas.trim()) {
-      errors.serviceAreas = 'List the primary cities or counties you serve.';
-    }
-    if (!values.coreProjectsAndPrice.trim()) {
-      errors.coreProjectsAndPrice = 'Briefly list your core projects and typical job range.';
+    if (!values.primaryCityArea.trim()) {
+      errors.primaryCityArea = 'Enter your primary city or service area.';
     }
   } else if (stepIndex === 1) {
     if (!values.domainRegistrar) {
-      errors.domainRegistrar = 'Select your domain registrar.';
+      errors.domainRegistrar = 'Select where your domain is managed.';
     }
     if (!values.dnsPreference) {
-      errors.dnsPreference = 'Select how you prefer to verify DNS.';
+      errors.dnsPreference = 'Select how you want to handle DNS setup.';
     }
     if (!values.fromDisplayName.trim()) {
-      errors.fromDisplayName = 'Enter the sender "From" name clients will see.';
+      errors.fromDisplayName = 'Enter the preferred sender name customers will see.';
     }
     if (!values.sendingPrefix.trim()) {
-      errors.sendingPrefix = 'Enter your preferred sending email address or prefix.';
+      errors.sendingPrefix = 'Enter a sender prefix (e.g., estimates).';
     }
   } else if (stepIndex === 2) {
-    if (!values.websitePlatform) {
-      errors.websitePlatform = 'Select your current website platform.';
-    }
-    if (!values.trackingMethod) {
-      errors.trackingMethod = 'Choose how quotes should be tracked.';
+    if (!values.quoteSource) {
+      errors.quoteSource = 'Select where your quotes live.';
     }
   } else if (stepIndex === 3) {
-    if (!values.oldQuoteCount) {
-      errors.oldQuoteCount = 'Select an estimated past quote count.';
-    }
-  } else if (stepIndex === 4) {
     if (!values.emailTone) {
       errors.emailTone = 'Choose your preferred email tone.';
     }
-    if (!values.replyNextStepCta.trim()) {
-      errors.replyNextStepCta = 'Describe the next step when a lead replies.';
-    }
     if (!values.complianceConfirmed) {
       errors.complianceConfirmed =
-        'Confirm that provided contacts directly requested an estimate from your business.';
+        'Confirm every contact uploaded actively requested a quote within the last 60 days.';
     }
   }
 
@@ -277,30 +255,23 @@ export function validateOnboardStep(
 export function createInitialOnboardValues(businessName = ''): OnboardFormValues {
   return {
     businessName,
-    contactNameTitle: '',
-    alertEmail: '',
-    businessPhone: '',
-    websiteUrl: '',
-    serviceAreas: '',
-    coreProjectsAndPrice: '',
-    domainRegistrar: 'Cloudflare',
-    dnsPreference: 'Send me DNS records to paste',
+    ownerName: '',
+    replyEmail: '',
+    shopStreetAddress: '',
+    primaryCityArea: '',
+    domainRegistrar: 'GoDaddy',
+    dnsPreference: 'Send me the DNS lines and I / my tech will paste them in (takes 2 min)',
     fromDisplayName: businessName ? `Team at ${businessName}` : '',
-    sendingPrefix: 'estimates@mail.yourshop.com',
-    websitePlatform: 'WordPress',
-    quoteTools: ['Gmail / Outlook + PDF'],
-    trackingMethod: 'BCC/Forward quotes',
-    formBehavior: '',
-    oldQuoteCount: '25–50',
+    sendingPrefix: 'estimates',
+    quoteSource: 'shopVOX',
     csvFileName: '',
     csvRowCount: 0,
     csvSampleRows: [],
     csvHeaders: [],
     backupSheetLink: '',
     doNotContact: '',
-    emailTone: 'Warm & neighborly',
+    emailTone: 'Short & casual',
     emailSignature: '',
-    replyNextStepCta: 'Reply to lock in a quick walkthrough or site measure.',
     complianceConfirmed: false,
   };
 }

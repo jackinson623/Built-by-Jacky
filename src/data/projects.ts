@@ -208,12 +208,12 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'What is Quote Checkin?',
     answer:
-      'Quote Checkin is an automated, plain-text follow-up system built for sign and vehicle wrap shops to revive open quotes stuck in proofing, permitting, or budget approval — without extra ad spend.',
+      'Quote Checkin is a one-time 45–60 day backlog reactivation sprint built for sign and vehicle wrap shops to follow up politely on quiet estimates stuck in proofing, permitting, or budget approval — with zero ad spend.',
   },
   {
     question: 'Do I have to share Gmail, QuickBooks, or GoDaddy passwords?',
     answer:
-      'No. Quote Checkin sends from a verified DNS subdomain under your shop name and only needs a minimal quote list (first name, email, and project) via CSV or BCC.',
+      'Never. You can paste 2–3 DNS lines yourself, send a restricted DNS Delegate invite, or send through the verified Quote Checkin domain showing your shop name with zero DNS setup.',
   },
   {
     question: 'What happens when a customer replies to a check-in email?',
@@ -221,13 +221,13 @@ export const FAQ_ITEMS: FaqItem[] = [
       'The follow-up sequence stops automatically the moment a customer responds, and their reply is forwarded straight to your inbox so you can close the job personally.',
   },
   {
-    question: 'Do you also build websites and web apps?',
+    question: 'Is this monthly software or a retainer?',
     answer:
-      'Yes. Alongside Quote Checkin, Jacky Tan designs and ships fast conversion websites and custom web apps such as Hawthorne Detailer, Skill-Chain, and Kettler Acoustics.',
+      'No. It is a focused one-time 45–60 day backlog reactivation sprint — no monthly software seats, no dashboards to manage, and no long-term contracts.',
   },
   {
     question: 'How does pricing work?',
     answer:
-      'There are no bloated software seats or fake countdown offers. Send your shop details or website link by email or the contact form, and scope and pricing are discussed directly with Jacky.',
+      'There are no bloated pricing tables or fake countdown offers. Send your shop name and rough backlog size by email or the contact form, and scope is discussed directly with Jacky.',
   },
 ];
