@@ -796,7 +796,7 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
                             Optional .csv upload (max 2MB / 500 rows)
                           </label>
                           <p className="mt-1 text-xs text-[#787875]">
-                            Parsed locally in your browser — zero Google login wall. Expects columns: First Name, Email, Project, Amount.
+                            Drop any messy export from QuickBooks, ShopVOX, Square, or your inbox—I clean it for you.
                           </p>
 
                           <div
@@ -828,7 +828,7 @@ export function OnboardPage({ onNavigateHome }: OnboardPageProps) {
                                   Drop a .csv file here, or choose from your device
                                 </p>
                                 <p className="mt-1 text-xs text-[#787875]">
-                                  Columns: First Name, Email, Project, Amount
+                                  No reformatting needed — zero Google login wall.
                                 </p>
                                 <button
                                   type="button"
