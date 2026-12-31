@@ -6,6 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CaseStudyModal } from './components/CaseStudyModal';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
+import { GUIDES, GuidesPage } from './components/GuidesPage';
 import { NAV_ITEMS, Navbar } from './components/Navbar';
 import { OnboardPage } from './components/OnboardPage';
 import { PrivacyPage } from './components/PrivacyPage';
@@ -17,7 +18,7 @@ import {
   PROJECTS,
   type ProjectCaseStudy,
 } from './data/projects';
-import { type AppRoute, resolveAppRoute } from './utils/quoteback';
+import { type AppRoute, extractGuideSlug, resolveAppRoute } from './utils/quoteback';
 import { getActiveSectionId } from './utils/scrollNav';
 
 gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
@@ -44,6 +45,9 @@ export default function App() {
     positions: Array<{ id: string; top: number }>;
   }>({ scrollable: 1, contentHeight: 1, positions: [] });
 
+  const [pathname, setPathname] = useState<string>(() =>
+    typeof window !== 'undefined' ? window.location.pathname : '/',
+  );
   const [route, setRoute] = useState<AppRoute>(() =>
     typeof window !== 'undefined' ? resolveAppRoute(window.location.pathname) : 'home',
   );
@@ -60,12 +64,14 @@ export default function App() {
     if (window.location.pathname !== path) {
       window.history.pushState({}, '', path);
     }
+    setPathname(path);
     setRoute(nextRoute);
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
   useEffect(() => {
     const onPopState = () => {
+      setPathname(window.location.pathname);
       setRoute(resolveAppRoute(window.location.pathname));
       window.scrollTo({ top: 0, behavior: 'auto' });
     };
@@ -267,11 +273,36 @@ export default function App() {
     };
   }, [clearVeilTimers]);
 
-  // Keep canonical, og:url, robots, and social preview images accurate on any pages.dev or custom domain
+  // Keep title, description, canonical, og:url, robots, and social preview images accurate per route
   useEffect(() => {
     const origin = window.location.origin;
-    const canonicalUrl = `${origin}${window.location.pathname}`;
+    const cleanPath = pathname.replace(/\/+$/, '') || '/';
+    const canonicalUrl = `${origin}${cleanPath}`;
     const absoluteImageUrl = `${origin}${OG_HERO_IMAGE}`;
+    const guideSlug = route === 'guides' ? extractGuideSlug(pathname) : null;
+    const activeGuide = guideSlug ? GUIDES.find((g) => g.slug === guideSlug) : null;
+
+    let pageTitle = 'Built by Jacky — Quote Checkin Backlog Reactivation Sprint';
+    let pageDescription =
+      'Quote Checkin is a one-time 45–60 day backlog reactivation sprint for sign and vehicle wrap shops — reviving stalled quotes with zero ad spend.';
+
+    if (route === 'privacy') {
+      pageTitle = 'Privacy Policy | Built by Jacky';
+      pageDescription =
+        'Simple, client-owned privacy policy for Built by Jacky and Quote Checkin backlog reactivation sprints — never sold, never shared.';
+    } else if (route === 'onboard') {
+      pageTitle = 'Private Client Kickoff | Built by Jacky';
+      pageDescription = 'Private onboarding form for Quote Checkin sprint clients.';
+    } else if (route === 'guides' && activeGuide) {
+      pageTitle = activeGuide.seoTitle;
+      pageDescription = activeGuide.metaDescription;
+    } else if (route === 'guides') {
+      pageTitle = 'Quote Reactivation Guides | Built by Jacky';
+      pageDescription =
+        'Plain-English guides for sign and vehicle wrap shops: quote follow-up templates, CAN-SPAM compliance, CSV exports, and backlog reactivation sprints.';
+    }
+
+    document.title = pageTitle;
 
     let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
     if (!canonical) {
@@ -291,6 +322,11 @@ export default function App() {
       tag.content = content;
     };
 
+    setMeta('meta[name="description"]', 'name', 'description', pageDescription);
+    setMeta('meta[property="og:title"]', 'property', 'og:title', pageTitle);
+    setMeta('meta[property="og:description"]', 'property', 'og:description', pageDescription);
+    setMeta('meta[name="twitter:title"]', 'name', 'twitter:title', pageTitle);
+    setMeta('meta[name="twitter:description"]', 'name', 'twitter:description', pageDescription);
     setMeta(
       'meta[name="robots"]',
       'name',
@@ -303,7 +339,7 @@ export default function App() {
     setMeta('meta[property="og:image"]', 'property', 'og:image', absoluteImageUrl);
     setMeta('meta[name="twitter:image"]', 'name', 'twitter:image', absoluteImageUrl);
     document.body.style.backgroundColor = route === 'home' ? '' : '#ffffff';
-  }, [route]);
+  }, [route, pathname]);
 
   // Slow cinematic crossfade veil for TOC / nav jumps (lands cleanly at section top)
   const navigateTo = useCallback(
@@ -403,6 +439,10 @@ export default function App() {
 
   if (route === 'privacy') {
     return <PrivacyPage onNavigateHome={() => navigateRoute('/')} />;
+  }
+
+  if (route === 'guides') {
+    return <GuidesPage slug={extractGuideSlug(pathname)} onNavigateRoute={navigateRoute} />;
   }
 
   return (

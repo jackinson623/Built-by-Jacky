@@ -4,6 +4,7 @@ import {
   MAX_CSV_BYTES,
   MAX_CSV_ROWS,
   createInitialOnboardValues,
+  extractGuideSlug,
   getYouTubeEmbedUrl,
   normalizeWorkerUrl,
   parseQuotesCsv,
@@ -21,11 +22,15 @@ test('normalizeWorkerUrl strips trailing slashes and rejects non-http values', (
   assert.equal(normalizeWorkerUrl(undefined), '');
 });
 
-test('resolveAppRoute handles /onboard, /privacy, trailing slashes, and home fallback', () => {
+test('resolveAppRoute handles /onboard, /privacy, /guides, trailing slashes, and home fallback', () => {
   assert.equal(resolveAppRoute('/onboard'), 'onboard');
   assert.equal(resolveAppRoute('/onboard/'), 'onboard');
   assert.equal(resolveAppRoute('/privacy'), 'privacy');
   assert.equal(resolveAppRoute('/PRIVACY/'), 'privacy');
+  assert.equal(resolveAppRoute('/guides'), 'guides');
+  assert.equal(resolveAppRoute('/guides/sign-shop-quote-follow-up'), 'guides');
+  assert.equal(extractGuideSlug('/guides'), null);
+  assert.equal(extractGuideSlug('/guides/sign-shop-quote-follow-up/'), 'sign-shop-quote-follow-up');
   assert.equal(resolveAppRoute('/'), 'home');
   assert.equal(resolveAppRoute('/anything-else'), 'home');
 });

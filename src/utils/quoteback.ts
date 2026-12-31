@@ -3,7 +3,7 @@
  * YouTube embed parsing, client-side CSV parsing (2MB / 500-row cap), and 4-step /onboard validation.
  */
 
-export type AppRoute = 'home' | 'onboard' | 'privacy';
+export type AppRoute = 'home' | 'onboard' | 'privacy' | 'guides';
 
 export const MAX_CSV_BYTES = 2 * 1024 * 1024; // 2MB
 export const MAX_CSV_ROWS = 500;
@@ -62,7 +62,15 @@ export function resolveAppRoute(pathname: string): AppRoute {
   const clean = pathname.replace(/\/+$/, '').toLowerCase() || '/';
   if (clean === '/onboard') return 'onboard';
   if (clean === '/privacy') return 'privacy';
+  if (clean === '/guides' || clean.startsWith('/guides/')) return 'guides';
   return 'home';
+}
+
+export function extractGuideSlug(pathname: string): string | null {
+  const clean = pathname.replace(/\/+$/, '');
+  if (!clean.toLowerCase().startsWith('/guides/')) return null;
+  const slug = clean.slice('/guides/'.length).split('/')[0]?.trim() ?? '';
+  return slug || null;
 }
 
 /**

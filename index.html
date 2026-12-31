@@ -11,6 +11,7 @@
     <meta name="author" content="Jacky Tan" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
     <meta name="theme-color" content="#0b1016" />
+    <link rel="canonical" href="https://jackytan.me/" />
     <link rel="icon" href="/favicon.ico" />
     <link
       rel="preload"
@@ -24,12 +25,13 @@
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:site_name" content="Built by Jacky" />
+    <meta property="og:url" content="https://jackytan.me/" />
     <meta property="og:title" content="Built by Jacky — Quote Checkin Backlog Reactivation Sprint" />
     <meta
       property="og:description"
       content="Quote Checkin is a one-time 45–60 day backlog reactivation sprint for sign and vehicle wrap shops — reviving stalled quotes with zero ad spend."
     />
-    <meta property="og:image" content="/assets/optimized/og-hero.jpg" />
+    <meta property="og:image" content="https://jackytan.me/assets/optimized/og-hero.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -42,7 +44,7 @@
       name="twitter:description"
       content="Quote Checkin is a one-time 45–60 day backlog reactivation sprint for sign and vehicle wrap shops — reviving stalled quotes with zero ad spend."
     />
-    <meta name="twitter:image" content="/assets/optimized/og-hero.jpg" />
+    <meta name="twitter:image" content="https://jackytan.me/assets/optimized/og-hero.jpg" />
     <meta name="twitter:image:alt" content="Built by Jacky — deep cobalt storm clouds backlit by silver-blue sunbeams" />
 
     <!-- Schema.org Structured Data (SEO, GEO & AEO) -->
@@ -52,24 +54,27 @@
         "@graph": [
           {
             "@type": "Person",
-            "@id": "#jacky-tan",
+            "@id": "https://jackytan.me/#jacky-tan",
             "name": "Jacky Tan",
+            "url": "https://jackytan.me/",
             "email": "mailto:jackinson6435@gmail.com",
             "jobTitle": "Independent Builder — Quote Checkin",
             "knowsAbout": [
               "Backlog quote reactivation",
               "Sign shop sales workflows",
               "Vehicle wrap shop estimate recovery",
-              "Plain-text email follow-up systems"
+              "Plain-text email follow-up systems",
+              "CAN-SPAM compliant follow-up emails"
             ],
             "sameAs": ["https://instagram.com/jackytan_sw"]
           },
           {
             "@type": "ProfessionalService",
-            "@id": "#built-by-jacky",
+            "@id": "https://jackytan.me/#built-by-jacky",
             "name": "Built by Jacky",
+            "url": "https://jackytan.me/",
             "description": "Solo studio by Jacky Tan running Quote Checkin — a one-time 45–60 day backlog reactivation sprint for sign and vehicle wrap shops.",
-            "founder": { "@id": "#jacky-tan" },
+            "founder": { "@id": "https://jackytan.me/#jacky-tan" },
             "email": "mailto:jackinson6435@gmail.com",
             "sameAs": ["https://instagram.com/jackytan_sw"],
             "areaServed": "US",
@@ -80,15 +85,25 @@
           },
           {
             "@type": "Service",
-            "@id": "#quote-checkin",
+            "@id": "https://jackytan.me/#quote-checkin",
             "name": "Quote Checkin",
-            "provider": { "@id": "#built-by-jacky" },
+            "url": "https://jackytan.me/#how-it-works",
+            "provider": { "@id": "https://jackytan.me/#built-by-jacky" },
             "serviceType": "One-time 45–60 day backlog reactivation sprint",
             "audience": {
               "@type": "BusinessAudience",
               "audienceType": "Sign shops and vehicle wrap shops"
             },
             "description": "One-time 45–60 day backlog reactivation sprint that revives stalled sign and wrap quotes with plain-text check-ins, no passwords required, and automatic stop on reply."
+          },
+          {
+            "@type": "VideoObject",
+            "name": "Quote Checkin 55-Second Walkthrough",
+            "description": "Quick walkthrough showing how Quote Checkin follows up on a sign and vehicle wrap shop's 45–60 day stalled-quote backlog with plain-text emails and stops automatically on reply.",
+            "thumbnailUrl": ["https://jackytan.me/assets/optimized/demo-poster-blur.webp"],
+            "uploadDate": "2026-12-30",
+            "duration": "PT55S",
+            "embedUrl": "https://www.youtube-nocookie.com/embed/Js6X3IZTHl8?rel=0"
           },
           {
             "@type": "HowTo",
@@ -99,7 +114,7 @@
                 "@type": "HowToStep",
                 "position": 1,
                 "name": "Send your 45–60 day backlog",
-                "text": "Provide a simple CSV with First Name, Email, Project, and Amount from shopVOX, CoreBridge, QuickBooks, or Excel — no passwords ever."
+                "text": "Drop any messy export from QuickBooks, shopVOX, Square, CoreBridge, or your inbox — I clean it for you, with no passwords ever."
               },
               {
                 "@type": "HowToStep",
@@ -163,8 +178,10 @@
           {
             "@type": "WebSite",
             "name": "Built by Jacky",
+            "url": "https://jackytan.me/",
             "inLanguage": "en",
-            "author": { "@id": "#jacky-tan" }
+            "dateModified": "2026-12-31",
+            "author": { "@id": "https://jackytan.me/#jacky-tan" }
           },
           {
             "@type": "ItemList",
@@ -205,10 +222,17 @@
         <p>One-time 45–60 day backlog reactivation sprint for sign and vehicle wrap shops — reviving quiet quotes stuck in proofing or budget approval with zero ad spend.</p>
         <h2>How Quote Checkin Works</h2>
         <ol>
-          <li>Send your 45–60 day backlog CSV (First Name, Email, Project, Amount — no passwords ever).</li>
+          <li>Drop any messy export from QuickBooks, shopVOX, Square, or your inbox — I clean it for you, with no passwords ever.</li>
           <li>Plain-text check-ins send under your shop's name (via DNS subdomain or our verified Quote Checkin domain).</li>
           <li>Follow-ups stop automatically the second a customer replies.</li>
         </ol>
+        <h2>Practical Guides</h2>
+        <ul>
+          <li><a href="/guides/sign-shop-quote-follow-up" style="color:#9fd8ff;">How to Follow Up on Stalled Sign &amp; Wrap Quotes</a></li>
+          <li><a href="/guides/can-spam-compliance-quote-follow-ups" style="color:#9fd8ff;">CAN-SPAM Checklist for Estimate Follow-Up Emails</a></li>
+          <li><a href="/guides/export-open-quotes-csv" style="color:#9fd8ff;">Exporting Open Quotes from ShopVOX, CoreBridge &amp; QuickBooks</a></li>
+          <li><a href="/guides/45-60-day-backlog-reactivation-sprint" style="color:#9fd8ff;">What Happens During a 45–60 Day Backlog Reactivation Sprint</a></li>
+        </ul>
         <h2>Selected Builds</h2>
         <ul>
           <li><a href="https://kettler-acoustics.pages.dev" style="color:#9fd8ff;">Kettler Acoustics</a> — Editorial storefront and interactive Sabine/Eyring room acoustics calculator.</li>

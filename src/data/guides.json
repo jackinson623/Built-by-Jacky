@@ -1,0 +1,204 @@
+[
+  {
+    "slug": "sign-shop-quote-follow-up",
+    "category": "Playbook",
+    "title": "How to Follow Up on Stalled Sign & Wrap Quotes",
+    "seoTitle": "Sign & Wrap Quote Follow-Up Guide | Built by Jacky",
+    "metaDescription": "Plain-text follow-up templates and timing for sign and vehicle wrap shops to revive quiet estimates stuck in proofing, permitting, or budget approval.",
+    "publishedDate": "2026-12-31",
+    "updatedDate": "2026-12-31",
+    "readTime": "5 min read",
+    "directAnswer": "The best follow-up for a stalled sign or vehicle wrap quote is a short, plain-text email sent from a real person's name asking one easy yes-or-no question about the project status. Avoid heavy HTML newsletters, discount countdowns, or automated drip pitches — and stop immediately the second the customer replies.",
+    "keyTakeaways": [
+      "Send plain text only — looks like a quick check-in from the shop, not a marketing blast.",
+      "Reference the specific project (e.g., Sprinter van wrap or storefront channel letters) in the first sentence.",
+      "Keep every message under 70 words with one low-pressure question.",
+      "Space check-ins 5–10 business days apart and stop automatically when someone answers."
+    ],
+    "sections": [
+      {
+        "heading": "Why sign and wrap quotes go quiet",
+        "paragraphs": [
+          "Most silent quotes aren't lost to a cheaper competitor. In commercial signage and fleet wraps, jobs stall because a landlord hasn't approved drawings, a permit packet is sitting with the city, or a fleet manager got pulled onto another truck for three weeks.",
+          "When shops stay quiet after sending a PDF estimate, those mid-stage buyers assume the shop is booked out or forget to circle back once approvals clear."
+        ]
+      },
+      {
+        "heading": "Recommended follow-up cadence for a 45–60 day backlog",
+        "paragraphs": [
+          "For quotes sent 45 to 60 days ago, two to three polite check-ins spaced roughly a week apart catch buyers right as budgets or schedules open back up without annoying anyone."
+        ],
+        "table": {
+          "headers": ["Touch", "Timing", "Goal", "Format"],
+          "rows": [
+            ["Check-in 1", "Day 1 of sprint", "Light status bump referencing the exact project", "Plain text, 3–4 lines"],
+            ["Check-in 2", "Day 7–8", "Remove friction (updated proof, schedule slot, or revised scope)", "Plain text, 3–4 lines"],
+            ["Check-in 3", "Day 16–18", "Clean close-the-loop note so they reply either way", "Plain text, 2–3 lines"]
+          ]
+        }
+      },
+      {
+        "heading": "Three plain-text email templates you can send today",
+        "paragraphs": [
+          "Swap in the customer's first name, the project type, and your shop details. Keep the subject line lowercase and natural — something you would actually type from your phone."
+        ],
+        "templates": [
+          {
+            "label": "Template 1 — Light status check (Day 1)",
+            "subject": "still looking at the {{project}}?",
+            "body": "Hi {{first_name}},\n\nJust checking back in on the {{project}} quote we sent over a while back. No rush — are you still waiting on approvals or planning to revisit it soon?\n\nHappy to adjust specs or answer anything quick.\n\nBest,\n{{owner_name}}\n{{shop_name}}"
+          },
+          {
+            "label": "Template 2 — Schedule & proof bump (Day 7)",
+            "subject": "quick question on {{project}}",
+            "body": "Hi {{first_name}},\n\nWe're mapping out upcoming install bays and wanted to check if the {{project}} is still on your radar for this stretch, or if we should close out the quote for now.\n\nEither way just let me know so I don't keep bugging you.\n\nBest,\n{{owner_name}}\n{{shop_name}}"
+          },
+          {
+            "label": "Template 3 — Polite close-out (Day 16)",
+            "subject": "closing out the {{project}} file?",
+            "body": "Hi {{first_name}},\n\nTotally fine if timing shifted on the {{project}} — should I go ahead and archive that estimate for now, or leave it open for later?\n\nAppreciate you,\n{{owner_name}}\n{{shop_name}}"
+          }
+        ]
+      },
+      {
+        "heading": "What never to put in a quote check-in",
+        "paragraphs": [
+          "Skip percentage-off urgency banners, fake calendar scarcity, giant logo headers, and multi-column layouts. Those push emails into the Gmail Promotions tab and make a local sign shop sound like a mass-blast SaaS tool.",
+          "Always include your shop's street address and a simple reply-to-opt-out note in the footer so every message stays compliant and respectful."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "can-spam-compliance-quote-follow-ups",
+    "category": "Compliance",
+    "title": "CAN-SPAM Checklist for Estimate Follow-Up Emails",
+    "seoTitle": "CAN-SPAM Checklist for Quote Follow-Ups | Built by Jacky",
+    "metaDescription": "Plain-English CAN-SPAM and email deliverability checklist for sign and wrap shops following up on warm 45–60 day quotes without hurting domain reputation.",
+    "publishedDate": "2026-12-31",
+    "updatedDate": "2026-12-31",
+    "readTime": "4 min read",
+    "directAnswer": "To keep estimate follow-up emails compliant with CAN-SPAM, use an honest From name and subject line, include your shop's physical street address in the footer, honor opt-outs promptly, and only email people who actively requested a quote — never cold or purchased lists.",
+    "keyTakeaways": [
+      "Include your valid business street address in every automated check-in footer.",
+      "Only contact warm leads who requested a quote within the last 45–60 days.",
+      "Exclude already-booked customers, upset contacts, and past opt-outs before sending.",
+      "Send through a dedicated subdomain (e.g., mail.yourshop.com) or verified sending domain to protect your main inbox."
+    ],
+    "sections": [
+      {
+        "heading": "The five essentials every shop should verify",
+        "paragraphs": [
+          "Even when you're following up with people who asked your shop for pricing, automated check-ins should follow clean commercial-email hygiene from day one."
+        ],
+        "table": {
+          "headers": ["Requirement", "Why it matters", "How Quote Checkin handles it"],
+          "rows": [
+            ["Accurate From name & address", "Customers immediately recognize your shop", "Uses your shop display name on a verified subdomain or Quote Checkin domain"],
+            ["Non-misleading subject line", "Keeps trust and avoids spam filters", "Plain lowercase subjects referencing the actual estimate"],
+            ["Physical street address", "Federal CAN-SPAM footer rule", "Collected at kickoff and printed cleanly in every email footer"],
+            ["Simple opt-out handling", "Stops unwanted emails permanently", "Reply-to-stop and automatic suppression on any unsubscribe or answer"],
+            ["Warm opt-in confirmation", "Prevents spam complaints & protects domain health", "Requires confirming every contact requested a quote within 60 days"]
+          ]
+        }
+      },
+      {
+        "heading": "Why shops should never hand over registrar or Gmail passwords",
+        "paragraphs": [
+          "You never need to share your GoDaddy, Cloudflare, Gmail, or QuickBooks password to verify an email sender. Proper authentication uses 2–3 DNS records (SPF, DKIM, and a return-path record) on a separate subdomain like mail.yourshop.com.",
+          "If your shop doesn't want to touch DNS at all, you can send a restricted DNS Delegate invite — or run the sprint from a verified Quote Checkin domain displaying your shop's name with replies routed straight back to your normal inbox."
+        ]
+      },
+      {
+        "heading": "Do-not-contact screening before day one",
+        "paragraphs": [
+          "Before any message goes out, strip out anyone who already approved their proof, paid a deposit, had a billing dispute, or asked not to hear back. Ten minutes of screening protects your shop's local reputation."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "export-open-quotes-csv",
+    "category": "How-To",
+    "title": "Exporting Open Quotes from ShopVOX, CoreBridge & QuickBooks",
+    "seoTitle": "Export Open Quotes CSV (ShopVOX & QuickBooks) | Jacky",
+    "metaDescription": "Quick guide to pulling 45–60 day unclosed estimates from ShopVOX, CoreBridge, QuickBooks, Square, or Excel — messy exports are completely fine.",
+    "publishedDate": "2026-12-31",
+    "updatedDate": "2026-12-31",
+    "readTime": "4 min read",
+    "directAnswer": "To pull a 45–60 day backlog for quote reactivation, filter your estimating software for open, sent, or pending estimates created 45 to 60 days ago and export to CSV. You do not need to clean columns or delete extra fields first — messy raw exports work fine.",
+    "keyTakeaways": [
+      "Filter by status: Sent, Pending, Draft/Waiting Approval, or Unaccepted — exclude Won, Approved, and Void.",
+      "Keep the date window focused on 45–60 days old for the highest reply rate.",
+      "Drop raw messy CSVs as-is — extra columns, phone numbers, or weird formatting don't need manual cleanup.",
+      "Make a quick mental note of anyone who booked offline so they go on the Do-Not-Contact list."
+    ],
+    "sections": [
+      {
+        "heading": "Where to find unclosed estimates in common shop tools",
+        "paragraphs": [
+          "Every sign and wrap shop tracks quotes slightly differently. Here is the shortest path to an export in each system — skip spending hours formatting spreadsheets."
+        ],
+        "table": {
+          "headers": ["Tool", "Filter to apply", "Export format"],
+          "rows": [
+            ["shopVOX", "Sales → Quotes → Status: Sent / Open → Created 45–60 days ago", "CSV / Excel export"],
+            ["CoreBridge", "Sales → Estimates → Pending / Awaiting Approval → Last 45–60 days", "Export list to CSV"],
+            ["QuickBooks Online", "Sales → Estimates → Status: Pending → Filter date range", "Export to Excel / CSV"],
+            ["Square", "Invoices / Estimates → Status: Unpaid / Sent / Draft", "Download CSV"],
+            ["Gmail / Outlook + PDF", "Search \"estimate\" or \"quote\" sent 45–60 days ago", "Quick list or spreadsheet — even messy notes work"]
+          ]
+        }
+      },
+      {
+        "heading": "What happens if your export is messy?",
+        "paragraphs": [
+          "Most real shop exports have full names combined in one cell, missing job amounts, duplicate contacts from revised proofs, or blank email fields. That's completely normal.",
+          "With Quote Checkin, you drop any raw export from QuickBooks, shopVOX, Square, or your inbox as-is — I clean duplicates, split first names, pull out invalid addresses, and cross-check your Do-Not-Contact exclusions before showing you a final test email."
+        ]
+      }
+    ]
+  },
+  {
+    "slug": "45-60-day-backlog-reactivation-sprint",
+    "category": "Overview",
+    "title": "What Happens During a 45–60 Day Backlog Reactivation Sprint",
+    "seoTitle": "45–60 Day Backlog Reactivation Sprint | Built by Jacky",
+    "metaDescription": "Compare a one-time Quote Checkin 45–60 day backlog reactivation sprint against monthly CRM software, ad spend, and manual follow-up for sign and wrap shops.",
+    "publishedDate": "2026-12-31",
+    "updatedDate": "2026-12-31",
+    "readTime": "4 min read",
+    "directAnswer": "A Quote Checkin 45–60 day backlog reactivation sprint is a one-time, done-with-you push that follows up politely on a sign or wrap shop's unclosed estimates from the past 45–60 days. It requires no monthly software subscription, no ad spend, and no account passwords — and stops automatically whenever a customer replies.",
+    "keyTakeaways": [
+      "Built for one clear job: turn quiet estimates you already priced into live replies.",
+      "Zero monthly software seats, dashboards to learn, or long-term retainers.",
+      "Every reply routes straight to your normal email inbox while stopping future follow-ups automatically.",
+      "You approve a real test email showing your sender name, signature, and street address footer before launch."
+    ],
+    "sections": [
+      {
+        "heading": "One-time sprint vs. monthly CRM software",
+        "paragraphs": [
+          "Most sign and wrap shop owners don't want another dashboard to check or another monthly software seat to pay for. A focused sprint clears the quotes already sitting in your backlog without changing how your team works."
+        ],
+        "table": {
+          "headers": ["Factor", "Quote Checkin Sprint", "Monthly CRM / Automation SaaS"],
+          "rows": [
+            ["Commitment", "One-time 45–60 day backlog sprint", "Ongoing monthly subscription + setup"],
+            ["Team training required", "None — just send a raw export", "Staff must learn pipelines & workflows"],
+            ["Passwords needed", "Never (DNS lines, delegate, or Quote Checkin domain)", "Often requests mailbox OAuth or full logins"],
+            ["Follow-up style", "Short plain-text human check-ins", "Often HTML templates & drip sequences"],
+            ["Stop on reply", "Automatic, forwarded straight to you", "Depends on manual rules and integrations"]
+          ]
+        }
+      },
+      {
+        "heading": "Timeline from kickoff to live replies",
+        "paragraphs": [
+          "Once you share your shop details, street address footer, sender preference, and raw backlog export, I clean the list, configure sending authentication, and email you a live preview message showing exactly what customers will see.",
+          "Nothing sends until you confirm the preview looks like something you would write yourself. Once live, follow-ups run politely on schedule and pause immediately the second a prospect replies."
+        ]
+      }
+    ]
+  }
+]

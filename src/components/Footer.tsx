@@ -40,6 +40,18 @@ export function Footer({ onNavigate, onNavigateRoute }: FooterProps) {
             Contact
           </button>
           <a
+            href="/guides"
+            onClick={(e) => {
+              if (onNavigateRoute) {
+                e.preventDefault();
+                onNavigateRoute('/guides');
+              }
+            }}
+            className="hover:text-white transition-colors"
+          >
+            Guides
+          </a>
+          <a
             href="/privacy"
             onClick={(e) => {
               if (onNavigateRoute) {

@@ -7,7 +7,14 @@
 - Zero ad spend required and not monthly software — no retainers or software seats.
 - No passwords ever required: paste 2–3 DNS lines, send a restricted DNS Delegate invite, or send through the verified Quote Checkin domain showing your shop name (zero DNS setup).
 - Stops automatically the second a customer replies and forwards their message straight to the shop owner's inbox, with required shop street address footer for CAN-SPAM compliance.
-- Scope is discussed directly over email.
+- Raw messy CSV exports from QuickBooks, shopVOX, Square, CoreBridge, or email are cleaned before sending.
+
+## Practical Guides
+- [All Quote Reactivation Guides](https://jackytan.me/guides)
+- [How to Follow Up on Stalled Sign & Wrap Quotes](https://jackytan.me/guides/sign-shop-quote-follow-up): Plain-text follow-up templates and cadence table for 45–60 day backlogs.
+- [CAN-SPAM Checklist for Estimate Follow-Up Emails](https://jackytan.me/guides/can-spam-compliance-quote-follow-ups): Required street address footer, 60-day opt-in standard, and DNS authentication without passwords.
+- [Exporting Open Quotes from ShopVOX, CoreBridge & QuickBooks](https://jackytan.me/guides/export-open-quotes-csv): Quick export filters for common sign shop tools — messy raw CSVs accepted.
+- [What Happens During a 45–60 Day Backlog Reactivation Sprint](https://jackytan.me/guides/45-60-day-backlog-reactivation-sprint): Side-by-side comparison of a one-time sprint vs. monthly CRM software.
 
 ## Selected Builds
 - [Kettler Acoustics](https://kettler-acoustics.pages.dev): Editorial storefront and interactive Sabine/Eyring room acoustics decay calculator for solid-wood acoustic panels.
