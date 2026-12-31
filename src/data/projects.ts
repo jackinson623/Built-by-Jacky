@@ -199,37 +199,6 @@ export const PROJECTS: ProjectCaseStudy[] = [
   },
 ];
 
-export const PROCESS_STEPS = [
-  {
-    number: '01',
-    title: 'Audit your site',
-    duration: 'Day 1',
-    description:
-      'I check mobile and desktop to spot where visitors drop off.',
-  },
-  {
-    number: '02',
-    title: 'Free homepage mockup',
-    duration: '48–72 hours',
-    description:
-      'A custom concept built around your real offer—yours to keep either way.',
-  },
-  {
-    number: '03',
-    title: 'Align on scope',
-    duration: 'Week 1',
-    description:
-      'We lock in inner pages, real imagery, and clear copy.',
-  },
-  {
-    number: '04',
-    title: 'Ship production code',
-    duration: '1–2 weeks',
-    description:
-      'Fast, responsive, cleanly built site ready to convert.',
-  },
-];
-
 export interface FaqItem {
   question: string;
   answer: string;

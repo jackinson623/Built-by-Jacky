@@ -6,7 +6,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CaseStudyModal } from './components/CaseStudyModal';
 import { ContactSection } from './components/ContactSection';
 import { Footer } from './components/Footer';
-import { MockupComparator } from './components/MockupComparator';
 import { NAV_ITEMS, Navbar } from './components/Navbar';
 import { OnboardPage } from './components/OnboardPage';
 import { PrivacyPage } from './components/PrivacyPage';
@@ -15,7 +14,6 @@ import { RegistrationMotif } from './components/RegistrationMotif';
 import { WorkGallery } from './components/WorkGallery';
 import {
   FAQ_ITEMS,
-  PROCESS_STEPS,
   PROJECTS,
   type ProjectCaseStudy,
 } from './data/projects';
@@ -506,71 +504,7 @@ export default function App() {
               {/* SCENE 03 — Asymmetric Gallery Exhibition (Hawthorne Detailer, Skill-Chain, Kettler Acoustics) */}
               <WorkGallery projects={PROJECTS} onOpenProject={openProject} />
 
-              {/* SCENE 04 — Interactive Before / After Comparator */}
-              <section
-                id="comparator"
-                aria-label="Before and after website comparison"
-                className="scroll-mt-20 border-t border-[#e4e4e1] bg-[#ffffff] text-[#111111]"
-              >
-                <div className="cinematic-section mx-auto max-w-[1360px] px-5 py-24 sm:px-8 lg:px-12 lg:py-28 will-change-[opacity,transform]">
-                  <div className="mb-12 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
-                    <div className="lg:col-span-5">
-                      <p className="text-sm font-medium text-[#5f5f5d]">Before &amp; after</p>
-                      <h2 className="mt-4 text-3xl sm:text-[2.75rem] font-medium tracking-[-0.025em] leading-[1.08] text-[#111111]">
-                        See the difference side by side.
-                      </h2>
-                    </div>
-                    <p className="lg:col-span-5 lg:col-start-8 text-[15px] sm:text-base leading-[1.6] text-[#5f5f5d]">
-                      Compare a typical cluttered quote-gated site against a clear, conversion-focused rebuild.
-                    </p>
-                  </div>
-                  <MockupComparator onRequestMockup={scrollToContact} />
-                </div>
-              </section>
-
-              {/* SCENE 05 — 4-Step Process Ledger */}
-              <section
-                id="process"
-                className="scroll-mt-20 border-t border-[#e4e4e1] bg-[#f5f5f4] text-[#111111]"
-              >
-                <div className="cinematic-section mx-auto max-w-[1360px] px-5 py-24 sm:px-8 lg:px-12 lg:py-28 will-change-[opacity,transform]">
-                  <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end">
-                    <div className="lg:col-span-5">
-                      <p className="text-sm font-medium text-[#5f5f5d]">How a build runs</p>
-                      <h2 className="mt-4 text-3xl sm:text-[2.75rem] font-medium tracking-[-0.025em] leading-[1.08] text-[#111111]">
-                        From link to launch.
-                      </h2>
-                    </div>
-                    <p className="lg:col-span-5 lg:col-start-8 text-[15px] sm:text-base leading-[1.6] text-[#5f5f5d]">
-                      Direct with Jacky Tan — no account managers, no retainers.
-                    </p>
-                  </div>
-
-                  <ol className="mt-14 divide-y divide-[#dededa] border-y border-[#dededa]">
-                    {PROCESS_STEPS.map((step) => (
-                      <li
-                        key={step.number}
-                        className="grid grid-cols-1 gap-3 py-7 sm:grid-cols-12 sm:items-baseline sm:gap-6"
-                      >
-                        <span className="sm:col-span-1 text-sm tabular-nums text-[#787875]">
-                          {step.number}
-                        </span>
-                        <h3 className="sm:col-span-3 text-lg font-medium tracking-[-0.02em] text-[#111111]">
-                          {step.title}
-                        </h3>
-                        <p className="sm:col-span-6 text-[15px] leading-[1.6] text-[#5f5f5d]">
-                          {step.description}
-                        </p>
-                        <span className="sm:col-span-2 sm:text-right text-sm text-[#787875]">
-                          {step.duration}
-                        </span>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-              </section>
-
-              {/* SCENE 05B — Common questions (visible AEO answers matching FAQPage schema) */}
+              {/* SCENE 04 — Common questions (visible AEO answers matching FAQPage schema) */}
               <section
                 id="faq"
                 aria-label="Frequently asked questions"

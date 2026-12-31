@@ -15,7 +15,7 @@ export const DEMO_VIDEO_URL = 'https://www.youtube-nocookie.com/embed/Js6X3IZTHl
  * Optional lightweight poster image (e.g. "/assets/optimized/demo-poster.webp").
  * When empty, a crisp matte charcoal stage is shown with zero extra network requests.
  */
-export const DEMO_VIDEO_POSTER = '';
+export const DEMO_VIDEO_POSTER = '/assets/optimized/demo-poster-blur.webp';
 
 interface QuoteRecoverySectionProps {
   onAskAboutSystem: (context?: string) => void;
@@ -173,18 +173,18 @@ export function QuoteRecoverySection({ onAskAboutSystem }: QuoteRecoverySectionP
                     />
                     <div
                       aria-hidden="true"
-                      className="absolute inset-0 bg-black/45 transition-colors group-hover:bg-black/35"
+                      className="absolute inset-0 bg-black/48 transition-colors duration-300 group-hover:bg-black/38"
                     />
                   </>
                 )}
                 <div className="relative z-10 flex flex-col items-center">
-                  <div className="flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full border border-white/40 bg-black/35 text-white transition-transform duration-200 group-hover:scale-105">
-                    <Play className="ml-0.5 h-6 w-6 sm:h-7 sm:w-7 stroke-[1.5]" aria-hidden="true" />
+                  <div className="flex h-12 w-12 sm:h-20 sm:w-20 items-center justify-center rounded-full border border-white/55 bg-black/40 text-white transition-transform duration-200 group-hover:scale-105">
+                    <Play className="ml-0.5 h-5 w-5 sm:h-7 sm:w-7 stroke-[1.5]" aria-hidden="true" />
                   </div>
-                  <p className="mt-6 text-lg sm:text-2xl font-medium tracking-[-0.02em] text-[#f5f5f4]">
+                  <p className="mt-3 sm:mt-6 text-base sm:text-2xl font-medium tracking-[-0.02em] text-[#f5f5f4]">
                     Play 55-second walkthrough
                   </p>
-                  <p className="mt-2 text-xs sm:text-sm text-[#d4d4d0]">
+                  <p className="mt-1 sm:mt-2 text-xs sm:text-sm text-[#e0e0dc]">
                     Loads only when you press play
                   </p>
                 </div>
