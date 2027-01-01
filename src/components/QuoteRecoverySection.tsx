@@ -9,7 +9,7 @@ import { getYouTubeEmbedUrl } from '../utils/quoteback';
  *
  * Neither a <video> stream nor a YouTube <iframe> is loaded until a visitor clicks Play.
  */
-export const DEMO_VIDEO_URL = 'https://www.youtube-nocookie.com/embed/Js6X3IZTHl8?rel=0';
+export const DEMO_VIDEO_URL = 'https://www.youtube-nocookie.com/embed/lFlWyJer-QU?rel=0';
 
 /**
  * Optional lightweight poster image (e.g. "/assets/optimized/demo-poster.webp").
